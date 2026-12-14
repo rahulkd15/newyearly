@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { ChevronDown, Mail } from 'lucide-react';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { SUPPORT_EMAIL } from './Legal';
+import { buttonClass } from '@/components/ui/primitives';
+import { cn } from '@/utils/cn';
+
+const ITEMS = [
+  { q: 'How do I share my website?', a: 'Open the editor and press Publish. You’ll land on the Share page with your unique link, a QR code you can download as a PNG, a Copy Link button and (on phones) a native Share button.' },
+  { q: 'Does my recipient need an account?', a: 'No. Anyone with the link or QR code can open your greeting immediately — no sign-in, no sign-up.' },
+  { q: 'How do I change something after publishing?', a: 'Open the project, edit it, and press “Publish changes”. The link and QR code stay the same.' },
+  { q: 'How do I take my website offline?', a: 'In My Projects, open the ⋯ menu on the card and choose Unpublish. The link stops working immediately and your project stays safe in your account.' },
+  { q: 'What do the {{recipient}} and {{sender}} tags mean?', a: 'They’re placeholders that automatically become the names saved in your project, so changing a name updates every page. You can insert them with the quick buttons under each text field.' },
+  { q: 'Why can’t I upload a photo?', a: 'Photo upload needs Firebase Storage to be enabled for the project. You can always paste an image link instead.' },
+  { q: 'Will music play automatically?', a: 'No. Visitors always have to press Play first — browsers also require it.' },
+];
+
+export default function Help() {
+  usePageTitle('Help & Support');
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="divide-y divide-line rounded-3xl border border-line bg-white">
+        {ITEMS.map((f, i) => (
+          <div key={f.q}>
+            <button className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
+              <span className="font-semibold text-ink">{f.q}</span>
+              <ChevronDown size={18} className={cn('shrink-0 text-zinc-400 transition', open === i && 'rotate-180')} />
+            </button>
+            {open === i && <p className="px-6 pb-5 text-sm leading-relaxed text-zinc-600">{f.a}</p>}
+          </div>
+        ))}
+      </div>
+      <aside className="h-fit rounded-3xl border border-line bg-white p-6">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Mail size={20} /></div>
+        <h2 className="mt-4 text-lg font-bold">Still need help?</h2>
+        <p className="mt-1 text-sm text-zinc-500">Send us a message and we’ll get back to you.</p>
+        <a href={`mailto:${SUPPORT_EMAIL}?subject=NEWYEARLY%20support`} className={buttonClass('primary', 'md', 'mt-5 w-full')}>Email support</a>
+        <p className="mt-3 text-center text-xs text-zinc-400">{SUPPORT_EMAIL}</p>
+      </aside>
+    </div>
+  );
+}
