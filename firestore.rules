@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// NEWYEARLY — Firestore security rules
+//
+// users/{uid}        → private; only the signed-in owner can read/write.
+// projects/{id}      → private working copy (drafts + editing data); owner only.
+// published/{slug}   → public snapshot of a PUBLISHED greeting. Anyone may `get`
+//                      it by its unguessable slug (no login). Nobody can `list`
+//                      the collection. Only the owner can create/update/delete.
+//                      Unpublishing deletes the document → instant 404 for visitors.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function str(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    // ---------------------------------------------------------------- users
+    match /users/{uid} {
+      allow read: if isUser(uid);
+      allow create: if isUser(uid)
+        && request.resource.data.uid == uid
+        && str(request.resource.data.displayName, 2, 40);
+      allow update: if isUser(uid)
+        && request.resource.data.uid == uid
+        && str(request.resource.data.displayName, 2, 40);
+      allow delete: if isUser(uid);
+    }
+
+    // ------------------------------------------------------------- projects
+    function validProject(d) {
+      return str(d.ownerId, 1, 128)
+        && str(d.projectName, 1, 80)
+        && str(d.themeId, 1, 40)
+        && d.status in ['draft', 'published']
+        && d.pages is list && d.pages.size() >= 1 && d.pages.size() <= 20
+        && d.designSettings is map;
+    }
+
+    match /projects/{projectId} {
+      // Drafts are never public: only the owner may read.
+      allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validProject(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validProject(request.resource.data);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------ published
+    function validPublished(d, slug) {
+      return d.slug == slug
+        && slug.matches('^[a-z0-9-]{3,48}$')
+        && str(d.ownerId, 1, 128)
+        && str(d.projectId, 1, 128)
+        && str(d.websiteTitle, 1, 120)
+        && str(d.themeId, 1, 40)
+        && d.pages is list && d.pages.size() >= 1 && d.pages.size() <= 20
+        && d.designSettings is map;
+    }
+
+    match /published/{slug} {
+      allow get: if true;      // public, login-free viewing by exact slug
+      allow list: if false;    // no enumeration of published sites
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validPublished(request.resource.data, slug)
+        && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.projectId == resource.data.projectId
+        && validPublished(request.resource.data, slug);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
