@@ -9,12 +9,12 @@ const SUPPORT_WHATSAPP = '917004420612';
 
 const ITEMS = [
   { q: 'How do I share my website?', a: 'Open the editor and press Publish. You’ll land on the Share page with your unique link, a QR code you can download as a PNG, a Copy Link button and (on phones) a native Share button.' },
-  { q: 'Does my recipient need an account?', a: 'No. Anyone with the link or QR code can open your greeting immediately — no sign-in, no sign-up.' },
+  { q: 'Does my recipient need an account?', a: 'No. Anyone with the link or QR code can open your greeting immediately - no sign-in, no sign-up.' },
   { q: 'How do I change something after publishing?', a: 'Open the project, edit it, and press “Publish changes”. The link and QR code stay the same.' },
   { q: 'How do I take my website offline?', a: 'In My Projects, open the ⋯ menu on the card and choose Unpublish. The link stops working immediately and your project stays safe in your account.' },
   { q: 'What do the {{recipient}} and {{sender}} tags mean?', a: 'They’re placeholders that automatically become the names saved in your project, so changing a name updates every page. You can insert them with the quick buttons under each text field.' },
   { q: 'Why can’t I upload a photo?', a: 'Photo upload needs Firebase Storage to be enabled for the project. You can always paste an image link instead.' },
-  { q: 'Will music play automatically?', a: 'No. Visitors always have to press Play first — browsers also require it.' },
+  { q: 'Will music play automatically?', a: 'No. Visitors always have to press Play first - browsers also require it.' },
 ];
 
 export default function Help() {
