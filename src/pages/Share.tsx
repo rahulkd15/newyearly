@@ -68,7 +68,7 @@ export default function Share() {
           <PartyPopper size={34} className="shrink-0 text-[#f6d98a]" />
           <div>
             <h2 className="font-display text-3xl leading-tight font-semibold">Your website is live!</h2>
-            <p className="mt-0.5 text-sm text-indigo-100">Share the link or QR code below — {project.recipientName || 'your recipient'} can open it instantly, no sign-in needed.</p>
+            <p className="mt-0.5 text-sm text-indigo-100">Share the link or QR code below - {project.recipientName || 'your recipient'} can open it instantly, no sign-in needed.</p>
           </div>
         </div>
       )}
@@ -77,7 +77,7 @@ export default function Share() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="truncate text-xl font-extrabold text-ink">{project.projectName}</h1>
-            <p className="mt-0.5 text-sm text-zinc-500">For {project.recipientName || '—'}{project.publishedAt && live ? ` · Published ${formatDate(project.publishedAt)}` : ''}</p>
+            <p className="mt-0.5 text-sm text-zinc-500">For {project.recipientName || '-'}{project.publishedAt && live ? ` · Published ${formatDate(project.publishedAt)}` : ''}</p>
           </div>
           <Badge tone={live ? 'green' : 'amber'}>{live ? 'Published' : 'Draft'}</Badge>
         </div>
@@ -96,7 +96,7 @@ export default function Share() {
             <CheckCircle2 className="mx-auto text-zinc-300" size={34} />
             <h2 className="mt-3 text-lg font-bold text-ink">This website isn’t published yet</h2>
             <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-500">
-              {project.slug ? 'It was unpublished, so its link currently shows an “unavailable” page. Publish again to bring the same link back.' : 'Publish to get a unique link and QR code that anyone can open — no login required.'}
+              {project.slug ? 'It was unpublished, so its link currently shows an “unavailable” page. Publish again to bring the same link back.' : 'Publish to get a unique link and QR code that anyone can open - no login required.'}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Link to={`/preview/${project.id}`} className={buttonClass('secondary')}>Preview first</Link>
