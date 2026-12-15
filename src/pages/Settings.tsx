@@ -66,7 +66,7 @@ export default function Settings() {
           <Field label="Display name" error={error} className="sm:col-span-2">
             <Input value={name} maxLength={40} invalid={!!error} onChange={(e) => { setName(e.target.value); setError(null); }} />
           </Field>
-          <Field label="Google email" hint="Read-only — managed by Google.">
+          <Field label="Google email" hint="Read-only - managed by Google.">
             <Input value={profile.email} readOnly disabled />
           </Field>
           <Field label="Account created">
