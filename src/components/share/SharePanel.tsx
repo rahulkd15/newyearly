@@ -23,7 +23,7 @@ export default function SharePanel({ slug, title, recipient, layout = 'row' }: {
   }, [url]);
 
   const copy = async () => {
-    (await copyText(url)) ? toast.success('Link copied to clipboard') : toast.error('Could not copy — select the link and copy it manually.');
+    (await copyText(url)) ? toast.success('Link copied to clipboard') : toast.error('Could not copy - select the link and copy it manually.');
   };
   const share = async () => {
     try {
@@ -44,7 +44,7 @@ export default function SharePanel({ slug, title, recipient, layout = 'row' }: {
         </Button>
       </div>
       <div className="min-w-0 self-center">
-        <p className="text-xs font-bold tracking-wide text-zinc-500 uppercase">Public link — no login needed</p>
+        <p className="text-xs font-bold tracking-wide text-zinc-500 uppercase">Public link - no login needed</p>
         <div className="mt-2 flex items-center gap-2 rounded-xl border border-line bg-zinc-50 p-1.5 pl-3.5">
           <input readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 truncate bg-transparent text-sm font-medium text-ink outline-none" aria-label="Share link" />
           <Button size="sm" onClick={copy}>
@@ -61,7 +61,7 @@ export default function SharePanel({ slug, title, recipient, layout = 'row' }: {
             <ExternalLink size={14} /> Preview website
           </a>
         </div>
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500">The QR code contains exactly this link. Anyone who scans it or opens the link sees your greeting immediately — no account required.</p>
+        <p className="mt-4 text-xs leading-relaxed text-zinc-500">The QR code contains exactly this link. Anyone who scans it or opens the link sees your greeting immediately - no account required.</p>
       </div>
     </div>
   );
