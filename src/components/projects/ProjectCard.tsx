@@ -24,7 +24,7 @@ export default function ProjectCard({ project: p, actions }: { project: Project;
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold text-ink">{p.projectName}</h3>
-            <p className="mt-0.5 truncate text-sm text-zinc-500">For {p.recipientName || '—'}</p>
+            <p className="mt-0.5 truncate text-sm text-zinc-500">For {p.recipientName || '-'}</p>
           </div>
           <Popover
             trigger={({ toggle }) => (
