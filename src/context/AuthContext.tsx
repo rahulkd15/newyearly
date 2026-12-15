@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback(async () => {
     if (!user) return;
-    // Fresh credentials are required by Firebase for account deletion — do it first so we never half-delete.
+    // Fresh credentials are required by Firebase for account deletion - do it first so we never half-delete.
     await reauthenticateWithPopup(user, new GoogleAuthProvider());
     await deleteAllProjects(user.uid);
     await deleteUserFiles(user.uid);
