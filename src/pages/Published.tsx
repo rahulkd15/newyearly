@@ -66,7 +66,7 @@ export default function Published() {
 
   return (
     <div className="fixed inset-0 h-dvh w-full">
-      <GreetingSite site={state.site} />
+      <GreetingSite site={state.site} showCreateCta />
     </div>
   );
 }
