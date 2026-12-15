@@ -94,10 +94,19 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
 
   const [internal, setInternal] = useState(0);
   const [createCtaDismissed, setCreateCtaDismissed] = useState(false);
+  const [createCtaVisible, setCreateCtaVisible] = useState(false);
   const controlled = pageIndex !== undefined;
   const last = pages.length - 1;
   const index = Math.min(Math.max(controlled ? pageIndex : internal, 0), last);
   const page = pages[index];
+
+  // Show the public CTA only after the final-page entrance animations have had time to finish.
+  useEffect(() => {
+    setCreateCtaVisible(false);
+    if (!showCreateCta || editable || index !== last || createCtaDismissed) return;
+    const timer = window.setTimeout(() => setCreateCtaVisible(true), 3600);
+    return () => window.clearTimeout(timer);
+  }, [showCreateCta, editable, index, last, createCtaDismissed]);
 
   const dirRef = useRef(1);
   const prevIndex = useRef(index);
@@ -226,44 +235,51 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
               >
                 Create <ArrowRight size={14} />
               </Link>
-              {!createCtaDismissed && (
-                <div
-                  className="relative w-full max-w-md rounded-2xl border p-4 pt-5 text-center shadow-lg backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--gs-surface)',
-                    borderColor: 'var(--gs-border)',
-                    color: 'var(--gs-text)',
-                    boxShadow: '0 12px 36px rgba(0,0,0,0.14)',
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setCreateCtaDismissed(true)}
-                    aria-label="Close create greeting message"
-                    className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full transition-opacity hover:opacity-70"
-                    style={{ color: 'var(--gs-muted)', backgroundColor: 'var(--gs-border)' }}
-                  >
-                    <X size={16} />
-                  </button>
-                  <p className="text-sm font-semibold tracking-wide" style={{ color: 'var(--gs-text)' }}>
-                    Create a greeting of your own
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--gs-muted)' }}>
-                    Make a thoughtful greeting website for someone special.
-                  </p>
-                  <Link
-                    to="/"
-                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              <AnimatePresence>
+                {!createCtaDismissed && createCtaVisible && (
+                  <motion.div
+                    key="create-greeting-cta"
+                    initial={{ opacity: 0, y: 22, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                    transition={{ duration: 0.45, ease: 'easeOut' }}
+                    className="relative w-full max-w-md rounded-2xl border p-4 pt-5 text-center shadow-lg backdrop-blur-md"
                     style={{
-                      backgroundColor: 'var(--gs-primary)',
-                      color: 'var(--gs-on-primary)',
-                      outlineColor: 'var(--gs-primary)',
+                      backgroundColor: 'var(--gs-surface)',
+                      borderColor: 'var(--gs-border)',
+                      color: 'var(--gs-text)',
+                      boxShadow: '0 12px 36px rgba(0,0,0,0.14)',
                     }}
                   >
-                    Create Your Own Greeting <ArrowRight size={17} />
-                  </Link>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={() => setCreateCtaDismissed(true)}
+                      aria-label="Close create greeting message"
+                      className="absolute right-3 top-2 inline-flex h-7 w-7 items-center justify-center border-0 bg-transparent p-0 transition-opacity hover:opacity-60"
+                      style={{ color: 'var(--gs-muted)' }}
+                    >
+                      <X size={18} strokeWidth={2} />
+                    </button>
+                    <p className="text-sm font-semibold tracking-wide" style={{ color: 'var(--gs-text)' }}>
+                      Create a greeting of your own
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--gs-muted)' }}>
+                      Make a thoughtful greeting website for someone special.
+                    </p>
+                    <Link
+                      to="/"
+                      className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{
+                        backgroundColor: 'var(--gs-primary)',
+                        color: 'var(--gs-on-primary)',
+                        outlineColor: 'var(--gs-primary)',
+                      }}
+                    >
+                      Create Your Own Greeting <ArrowRight size={17} />
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </>
           )}
           <div className="flex w-full items-center justify-between gap-3">
