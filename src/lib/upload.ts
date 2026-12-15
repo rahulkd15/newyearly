@@ -41,7 +41,7 @@ async function deleteFolder(path: string) {
   await Promise.all(res.prefixes.map((p) => deleteFolder(p.fullPath)));
 }
 
-/** Best-effort cleanup — never blocks the user if Storage is not enabled. */
+/** Best-effort cleanup - never blocks the user if Storage is not enabled. */
 export async function deleteProjectFiles(ownerId: string, projectId: string) {
   try {
     await deleteFolder(`users/${ownerId}/projects/${projectId}`);
