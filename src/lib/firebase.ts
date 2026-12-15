@@ -54,7 +54,7 @@ export function friendlyError(e: unknown): string {
   const code = (e as { code?: string })?.code ?? '';
   const msg = (e as { message?: string })?.message ?? '';
   if (code.includes('permission-denied')) return 'You don’t have permission to do that.';
-  if (code.includes('unavailable') || code.includes('network') || /offline|network/i.test(msg)) return 'Network problem — please check your connection and try again.';
+  if (code.includes('unavailable') || code.includes('network') || /offline|network/i.test(msg)) return 'Network problem - please check your connection and try again.';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'Sign-in was cancelled.';
   if (code === 'auth/popup-blocked') return 'Your browser blocked the sign-in popup.';
   if (code === 'auth/unauthorized-domain') return 'This domain is not authorised in Firebase Authentication settings.';
