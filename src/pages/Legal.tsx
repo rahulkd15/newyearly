@@ -11,7 +11,7 @@ const CONTENT: Record<Kind, { title: string; updated?: string; sections: { h: st
     title: 'Privacy Policy',
     updated: 'Last updated: January 2026',
     sections: [
-      { h: 'What we collect', p: 'When you sign in with Google we receive your name, email address and profile photo. We store a profile (display name, email, photo URL, created and last-login dates) and the greeting websites you create — including the text and images you add.' },
+      { h: 'What we collect', p: 'When you sign in with Google we receive your name, email address and profile photo. We store a profile (display name, email, photo URL, created and last-login dates) and the greeting websites you create - including the text and images you add.' },
       { h: 'What visitors see', p: 'Published greeting websites show only the content you chose to publish (names you typed, messages, photos). They never include your Google email, profile or account details, and visitors do not need an account.' },
       { h: 'How we use data', p: 'We use your data only to run the service: sign you in, save your projects, and serve your published websites to people you share the link with. We do not sell personal data and we do not run third-party advertising.' },
       { h: 'Access & security', p: 'Drafts are private to your account. Published pages are reachable only by their unique link. Access is enforced by Firebase security rules, not just the interface.' },
@@ -24,7 +24,7 @@ const CONTENT: Record<Kind, { title: string; updated?: string; sections: { h: st
     updated: 'Last updated: January 2026',
     sections: [
       { h: 'Using NEWYEARLY', p: 'NEWYEARLY lets you create personal greeting websites. You must sign in with a Google account to create content. You are responsible for activity under your account.' },
-      { h: 'Your content', p: 'You own what you write and upload. You confirm that you have the right to share it — including any photos of other people — and that it is not unlawful, hateful, harassing, or misleading.' },
+      { h: 'Your content', p: 'You own what you write and upload. You confirm that you have the right to share it - including any photos of other people - and that it is not unlawful, hateful, harassing, or misleading.' },
       { h: 'Public links', p: 'When you publish a website, anyone who has its link or QR code can view it without signing in. Share links only with people you want to see the greeting.' },
       { h: 'Acceptable use', p: 'Do not use NEWYEARLY to send spam, phishing, malware or abusive content. We may remove content or suspend accounts that violate these terms.' },
       { h: 'Availability', p: 'We work hard to keep the service running but provide it “as is” without guarantees. Please keep a copy of anything that is important to you.' },
