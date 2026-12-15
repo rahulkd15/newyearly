@@ -41,7 +41,7 @@ function SaveBadge({ state, error, onRetry }: { state: SaveState; error: string 
     saved: { icon: <Check size={13} />, text: 'Saved', cls: 'text-emerald-600' },
     dirty: { icon: <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />, text: 'Unsaved changes', cls: 'text-amber-600' },
     saving: { icon: <Loader2 size={13} className="animate-spin" />, text: 'Saving…', cls: 'text-zinc-500' },
-    offline: { icon: <CloudOff size={13} />, text: 'Offline — will sync', cls: 'text-amber-600' },
+    offline: { icon: <CloudOff size={13} />, text: 'Offline - will sync', cls: 'text-amber-600' },
     error: { icon: <AlertCircle size={13} />, text: 'Save failed', cls: 'text-rose-600' },
   };
   const s = map[state];
