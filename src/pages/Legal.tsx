@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { Logo } from '@/components/ui/primitives';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
-export const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || 'support@newyearly.app';
-
+export const SUPPORT_WHATSAPP = '917004420612';
 type Kind = 'privacy' | 'terms' | 'contact';
 
 const CONTENT: Record<Kind, { title: string; updated?: string; sections: { h: string; p: string }[] }> = {
@@ -59,17 +58,14 @@ export default function Legal({ kind }: { kind: Kind }) {
             </section>
           ))}
         </div>
-        {kind === 'contact' && (
-          <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-8 inline-flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 font-semibold text-indigo-700 shadow-sm hover:border-indigo-200">
-            <Mail size={20} /> {SUPPORT_EMAIL}
-          </a>
-        )}
-        <nav className="mt-14 flex gap-6 border-t border-line pt-6 text-sm font-medium text-zinc-500">
-          <Link to="/privacy" className="hover:text-ink">Privacy Policy</Link>
-          <Link to="/terms" className="hover:text-ink">Terms</Link>
-          <Link to="/contact" className="hover:text-ink">Contact</Link>
-        </nav>
-      </main>
-    </div>
-  );
-}
+{kind === 'contact' && (
+  <a
+    href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent('Hello, I need help with NEWYEARLY.')}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="mt-8 inline-flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 font-semibold text-green-700 shadow-sm hover:border-green-200"
+  >
+    <MessageCircle size={20} />
+    Chat with us on WhatsApp
+  </a>
+)}
