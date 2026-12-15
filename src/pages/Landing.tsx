@@ -15,25 +15,25 @@ const FEATURED = ['midnight-gold', 'romantic-hearts', 'fireworks-night', 'galaxy
 const HERO_THEMES = ['midnight-gold', 'romantic-hearts', 'galaxy-dreams', 'friendship-forever'];
 
 const FAQ = [
-  { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer — no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
+  { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer - no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
   { q: 'Do I need any design or coding skills?', a: 'None. You pick a theme, type your own words, add photos if you like, and watch a live preview update as you go.' },
-  { q: 'Can I create more than one website?', a: 'Yes. Create a separate website for each person — every one gets its own unique link, QR code and theme.' },
+  { q: 'Can I create more than one website?', a: 'Yes. Create a separate website for each person - every one gets its own unique link, QR code and theme.' },
   { q: 'Can I change my mind after publishing?', a: 'Absolutely. Edit and re-publish any time (the link stays the same), or unpublish to switch the greeting off immediately.' },
-  { q: 'Is my greeting private?', a: 'Drafts are visible only to you. A published greeting can be opened only by people who have its long, unguessable link — it is not listed anywhere, and search engines are asked not to index it.' },
+  { q: 'Is my greeting private?', a: 'Drafts are visible only to you. A published greeting can be opened only by people who have its long, unguessable link - it is not listed anywhere, and search engines are asked not to index it.' },
   { q: 'Will music play automatically?', a: 'Never. If you add music, visitors see a clear Play button and choose for themselves.' },
 ];
 
 const FEATURES = [
-  { icon: Layers, title: 'A real multi-page experience', text: 'Welcome, message, memories, wishes and a final surprise — with Next/Previous, progress and smooth transitions. Add, rename, reorder or remove pages.' },
+  { icon: Layers, title: 'A real multi-page experience', text: 'Welcome, message, memories, wishes and a final surprise - with Next/Previous, progress and smooth transitions. Add, rename, reorder or remove pages.' },
   { icon: Palette, title: '10 distinct themes', text: 'Not colour swaps: each theme has its own typography, frames, card style and motion.' },
   { icon: Brush, title: 'Visual, no-code editor', text: 'Click any text in the live preview to change it. Backgrounds, colours, sizes and photos included.' },
-  { icon: Music2, title: 'Music & animation', text: 'Fireworks, confetti, floating stars, typing text and original background music — all optional.' },
+  { icon: Music2, title: 'Music & animation', text: 'Fireworks, confetti, floating stars, typing text and original background music - all optional.' },
   { icon: QrCode, title: 'Link + QR code', text: 'Share a unique URL or download a ready-to-print QR code. Visitors need no login at all.' },
   { icon: Lock, title: 'Private by design', text: 'Drafts stay yours. Only published greetings are readable, and only by exact link. Unpublish to shut it off instantly.' },
 ];
 
 export default function Landing() {
-  usePageTitle('NEWYEARLY — Make New Year wishes more personal', { suffix: false });
+  usePageTitle('NEWYEARLY - Make New Year wishes more personal', { suffix: false });
   const { user, profile } = useAuth();
   const [heroTheme, setHeroTheme] = useState(HERO_THEMES[0]);
   const [menu, setMenu] = useState(false);
@@ -99,7 +99,7 @@ export default function Landing() {
               Make New Year Wishes More <em className="font-display font-semibold text-indigo-600 italic">Personal.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-600">
-              NEWYEARLY is a no-code builder for beautiful, multi-page greeting websites. Pick a theme, write from the heart, then share a link or QR code — your recipient opens it with one tap, no sign-in required.
+              NEWYEARLY is a no-code builder for beautiful, multi-page greeting websites. Pick a theme, write from the heart, then share a link or QR code - your recipient opens it with one tap, no sign-in required.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link to={ctaTo} className={buttonClass('primary', 'lg')}>
@@ -129,7 +129,7 @@ export default function Landing() {
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-xs text-zinc-400">Live demo — tap Next to explore the pages.</p>
+            <p className="mt-3 text-xs text-zinc-400">Live demo - tap Next to explore the pages.</p>
           </div>
         </div>
       </section>
@@ -141,9 +141,9 @@ export default function Landing() {
           <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">From blank page to beautiful greeting in minutes</h2>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
-              { n: '01', t: 'Choose a template', d: 'Browse ten distinct themes — royal, romantic, cosmic, playful — and preview each with your recipient’s name.' },
+              { n: '01', t: 'Choose a template', d: 'Browse ten distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
               { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos, music and animations.' },
-              { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere — it just opens.' },
+              { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere - it just opens.' },
             ].map((s) => (
               <div key={s.n} className="relative rounded-3xl border border-line bg-paper p-7">
                 <span className="font-display text-6xl font-semibold text-indigo-200">{s.n}</span>
