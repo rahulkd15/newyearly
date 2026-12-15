@@ -77,7 +77,7 @@ export function useProjectActions() {
           if (!toUnpublish) return;
           try {
             await unpublishProject(toUnpublish);
-            toast.success('Website unpublished — the link is now disabled');
+            toast.success('Website unpublished - the link is now disabled');
             setToUnpublish(null);
           } catch (e) {
             toast.error(friendlyError(e));
