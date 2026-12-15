@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { SiteData, SitePage } from '@/types';
 import { resolveTheme } from '@/data/themes';
 import { fillTokens } from '@/data/defaults';
@@ -93,6 +93,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
   }, [design.animations, reduceMotion, editable]);
 
   const [internal, setInternal] = useState(0);
+  const [createCtaDismissed, setCreateCtaDismissed] = useState(false);
   const controlled = pageIndex !== undefined;
   const last = pages.length - 1;
   const index = Math.min(Math.max(controlled ? pageIndex : internal, 0), last);
@@ -212,33 +213,58 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="pointer-events-auto mx-auto flex max-w-2xl flex-col items-center gap-3">
           {showCreateCta && !editable && index === last && (
-            <div
-              className="w-full max-w-md rounded-2xl border p-4 text-center shadow-lg backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--gs-surface)',
-                borderColor: 'var(--gs-border)',
-                color: 'var(--gs-text)',
-                boxShadow: '0 12px 36px rgba(0,0,0,0.14)',
-              }}
-            >
-              <p className="text-sm font-semibold tracking-wide" style={{ color: 'var(--gs-text)' }}>
-                Create a greeting of your own
-              </p>
-              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--gs-muted)' }}>
-                Make a thoughtful greeting website for someone special.
-              </p>
+            <>
               <Link
                 to="/"
-                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-label="Create your own greeting"
+                className="pointer-events-auto fixed right-4 top-4 z-30 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold shadow-md backdrop-blur-md transition-opacity hover:opacity-90"
                 style={{
-                  backgroundColor: 'var(--gs-primary)',
-                  color: 'var(--gs-on-primary)',
-                  outlineColor: 'var(--gs-primary)',
+                  backgroundColor: 'var(--gs-surface)',
+                  color: 'var(--gs-text)',
+                  borderColor: 'var(--gs-border)',
                 }}
               >
-                Create Your Own Greeting <ArrowRight size={17} />
+                Create <ArrowRight size={14} />
               </Link>
-            </div>
+              {!createCtaDismissed && (
+                <div
+                  className="relative w-full max-w-md rounded-2xl border p-4 pt-5 text-center shadow-lg backdrop-blur-md"
+                  style={{
+                    backgroundColor: 'var(--gs-surface)',
+                    borderColor: 'var(--gs-border)',
+                    color: 'var(--gs-text)',
+                    boxShadow: '0 12px 36px rgba(0,0,0,0.14)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCreateCtaDismissed(true)}
+                    aria-label="Close create greeting message"
+                    className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                    style={{ color: 'var(--gs-muted)', backgroundColor: 'var(--gs-border)' }}
+                  >
+                    <X size={16} />
+                  </button>
+                  <p className="text-sm font-semibold tracking-wide" style={{ color: 'var(--gs-text)' }}>
+                    Create a greeting of your own
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--gs-muted)' }}>
+                    Make a thoughtful greeting website for someone special.
+                  </p>
+                  <Link
+                    to="/"
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{
+                      backgroundColor: 'var(--gs-primary)',
+                      color: 'var(--gs-on-primary)',
+                      outlineColor: 'var(--gs-primary)',
+                    }}
+                  >
+                    Create Your Own Greeting <ArrowRight size={17} />
+                  </Link>
+                </div>
+              )}
+            </>
           )}
           <div className="flex w-full items-center justify-between gap-3">
           <button className="gs-nav-btn" disabled={index === 0} onClick={() => go(index - 1)} aria-label={prevLabel}>
