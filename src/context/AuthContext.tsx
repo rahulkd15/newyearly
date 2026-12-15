@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+
 import {
   GoogleAuthProvider,
+  browserLocalPersistence,
+  setPersistence,
   deleteUser,
   onAuthStateChanged,
   reauthenticateWithPopup,
@@ -76,18 +79,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const signIn = useCallback(async () => {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (e) {
-      if ((e as { code?: string }).code === 'auth/popup-blocked') {
-        await signInWithRedirect(auth, provider);
-        return;
-      }
-      throw e;
+  const provider = new GoogleAuthProvider();
+
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    if ((e as { code?: string }).code === 'auth/popup-blocked') {
+      await signInWithRedirect(auth, provider);
+      return;
     }
-  }, []);
+    throw e;
+  }
+}, []);
 
   const logout = useCallback(async () => {
     touched.current = null;
