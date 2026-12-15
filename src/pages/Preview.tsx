@@ -83,7 +83,7 @@ export default function Preview() {
         </Link>
         <div className="mx-1 min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-white">{project.projectName}</p>
-          <p className="text-[11px] text-zinc-400">Preview · {live ? 'Published — publish again to update the live site' : 'Draft'}</p>
+          <p className="text-[11px] text-zinc-400">Preview · {live ? 'Published - publish again to update the live site' : 'Draft'}</p>
         </div>
         <div className="hidden w-44 lg:block">
           <Segmented value={device} onChange={setDevice} options={[{ value: 'phone', label: <Smartphone size={15} className="mx-auto" /> }, { value: 'desktop', label: <Monitor size={15} className="mx-auto" /> }]} />
@@ -108,7 +108,7 @@ export default function Preview() {
         )}
       </main>
 
-      <Modal open={!!problems} onClose={() => setProblems(null)} title="Almost there — a few things to fix" size="sm" footer={<Link to={`/editor/${project.id}`} className={buttonClass('primary')}>Go to editor</Link>}>
+      <Modal open={!!problems} onClose={() => setProblems(null)} title="Almost there - a few things to fix" size="sm" footer={<Link to={`/editor/${project.id}`} className={buttonClass('primary')}>Go to editor</Link>}>
         <ul className="space-y-2.5">
           {problems?.map((p) => (
             <li key={p} className="flex items-start gap-2.5 text-sm text-zinc-700">
