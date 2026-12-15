@@ -137,7 +137,7 @@ export function ContentPanel({ ctx }: { ctx: EditorCtx }) {
       <Section title={`Page: ${page.title}`} hint="Everything visitors read on this page.">
         {page.type === 'welcome' && (
           <button onClick={() => ctx.goTab('settings')} className="w-full rounded-xl bg-zinc-50 px-3 py-2.5 text-left text-xs text-zinc-600 transition hover:bg-zinc-100">
-            Recipient: <b className="text-ink">{ctx.project.recipientName || '—'}</b> · Sender: <b className="text-ink">{ctx.project.senderName || '—'}</b> <span className="font-semibold text-indigo-600">· Edit</span>
+            Recipient: <b className="text-ink">{ctx.project.recipientName || '-'}</b> · Sender: <b className="text-ink">{ctx.project.senderName || '-'}</b> <span className="font-semibold text-indigo-600">· Edit</span>
           </button>
         )}
         {fields.map((f) => (
@@ -203,11 +203,11 @@ export function ThemePanel({ ctx }: { ctx: EditorCtx }) {
       themeId: id,
       designSettings: { ...ctx.project.designSettings, colors: { primary: '', accent: '', background: '', text: '' }, headingFont: '' },
     });
-    toast.success('Theme changed — all your content is kept');
+    toast.success('Theme changed - all your content is kept');
   };
   return (
     <div className="p-4">
-      <p className="mb-4 text-xs leading-relaxed text-zinc-500">Switch themes any time. Your words, photos and pages never change — only the look. (Custom colours are reset to the new theme.)</p>
+      <p className="mb-4 text-xs leading-relaxed text-zinc-500">Switch themes any time. Your words, photos and pages never change - only the look. (Custom colours are reset to the new theme.)</p>
       <div className="grid grid-cols-2 gap-3">
         {THEMES.map((t) => {
           const on = t.id === ctx.project.themeId;
@@ -261,7 +261,7 @@ export function SettingsPanel({ ctx }: { ctx: EditorCtx }) {
         </div>
       </Section>
 
-      <Section title="Background music" hint="Never autoplays — visitors press a Play button.">
+      <Section title="Background music" hint="Never autoplays - visitors press a Play button.">
         <SwitchRow label="Add music" checked={p.designSettings.music.enabled} onChange={(v) => ctx.patchDesign((d) => ({ ...d, music: { ...d.music, enabled: v } }))} />
         {p.designSettings.music.enabled && (
           <div className="space-y-2">
@@ -274,7 +274,7 @@ export function SettingsPanel({ ctx }: { ctx: EditorCtx }) {
                 {p.designSettings.music.track === t.id && <Check size={16} className="text-indigo-600" />}
               </button>
             ))}
-            <p className="text-[11px] text-zinc-400">Original music generated in the browser — no licensing worries. Try it with the Play button in the preview.</p>
+            <p className="text-[11px] text-zinc-400">Original music generated in the browser - no licensing worries. Try it with the Play button in the preview.</p>
           </div>
         )}
       </Section>
@@ -283,7 +283,7 @@ export function SettingsPanel({ ctx }: { ctx: EditorCtx }) {
         <SwitchRow label="Enable animations" checked={a.enabled} onChange={(v) => setAnim({ enabled: v })} />
         <div className="-mt-2 divide-y divide-line">
           <SwitchRow label="Fireworks" checked={a.fireworks} disabled={!a.enabled} onChange={(v) => setAnim({ fireworks: v })} />
-          <SwitchRow label="Falling particles" hint="Hearts, petals, sparkles — matches the theme" checked={a.particles} disabled={!a.enabled} onChange={(v) => setAnim({ particles: v })} />
+          <SwitchRow label="Falling particles" hint="Hearts, petals, sparkles - matches the theme" checked={a.particles} disabled={!a.enabled} onChange={(v) => setAnim({ particles: v })} />
           <SwitchRow label="Floating stars" checked={a.stars} disabled={!a.enabled} onChange={(v) => setAnim({ stars: v })} />
           <SwitchRow label="Confetti" hint="Bursts on the final page" checked={a.confetti} disabled={!a.enabled} onChange={(v) => setAnim({ confetti: v })} />
           <SwitchRow label="Typing headline" checked={a.typing} disabled={!a.enabled} onChange={(v) => setAnim({ typing: v })} />
