@@ -1,250 +1,122 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Brush, ChevronDown, Layers, Lock, Menu, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { Logo, buttonClass } from '@/components/ui/primitives';
-import PhoneFrame from '@/components/ui/PhoneFrame';
-import GreetingSite from '@/components/greeting/GreetingSite';
+import { friendlyError } from '@/lib/firebase';
+import { Button, FullScreenLoader, Logo } from '@/components/ui/primitives';
+import { SetupNotice } from '@/components/routing/Guards';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
-import { THEMES, getTheme } from '@/data/themes';
-import { sampleSite } from '@/data/sample';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { cn } from '@/utils/cn';
 
-const FEATURED = ['midnight-gold', 'romantic-hearts', 'fireworks-night', 'galaxy-dreams', 'family-memories', 'friendship-forever'];
-const HERO_THEMES = ['midnight-gold', 'romantic-hearts', 'galaxy-dreams', 'friendship-forever'];
+export function GoogleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
+      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.9 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+    </svg>
+  );
+}
 
-const FAQ = [
-  { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer - no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
-  { q: 'Do I need any design or coding skills?', a: 'None. You pick a theme, type your own words, add photos if you like, and watch a live preview update as you go.' },
-  { q: 'Can I create more than one website?', a: 'Yes. Create a separate website for each person - every one gets its own unique link, QR code and theme.' },
-  { q: 'Can I change my mind after publishing?', a: 'Absolutely. Edit and re-publish any time (the link stays the same), or unpublish to switch the greeting off immediately.' },
-  { q: 'Is my greeting private?', a: 'Drafts are visible only to you. A published greeting can be opened only by people who have its long, unguessable link - it is not listed anywhere, and search engines are asked not to index it.' },
-  { q: 'Will music play automatically?', a: 'Never. If you add music, visitors see a clear Play button and choose for themselves.' },
-];
+const STARS = Array.from({ length: 22 }, (_, i) => ({
+  l: (i * 47) % 100,
+  t: (i * 31 + 7) % 100,
+  s: 6 + ((i * 7) % 14),
+  d: (i % 7) * 0.7,
+}));
 
-const FEATURES = [
-  { icon: Layers, title: 'A real multi-page experience', text: 'Welcome, message, memories, wishes and a final surprise - with Next/Previous, progress and smooth transitions. Add, rename, reorder or remove pages.' },
-  { icon: Palette, title: '10 distinct themes', text: 'Not colour swaps: each theme has its own typography, frames, card style and motion.' },
-  { icon: Brush, title: 'Visual, no-code editor', text: 'Click any text in the live preview to change it. Backgrounds, colours, sizes and photos included.' },
-  { icon: Music2, title: 'Music & animation', text: 'Fireworks, confetti, floating stars, typing text and original background music - all optional.' },
-  { icon: QrCode, title: 'Link + QR code', text: 'Share a unique URL or download a ready-to-print QR code. Visitors need no login at all.' },
-  { icon: Lock, title: 'Private by design', text: 'Drafts stay yours. Only published greetings are readable, and only by exact link. Unpublish to shut it off instantly.' },
-];
+export default function Login() {
+  usePageTitle('Sign in');
+  const { configured, loading, user, profile, signIn } = useAuth();
+  const loc = useLocation();
+  const from = (loc.state as { from?: string } | null)?.from;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-export default function Landing() {
-  usePageTitle('NEWYEARLY - Make New Year wishes more personal', { suffix: false });
-  const { user, profile } = useAuth();
-  const [heroTheme, setHeroTheme] = useState(HERO_THEMES[0]);
-  const [menu, setMenu] = useState(false);
-  const [open, setOpen] = useState<number | null>(0);
-  const heroSite = useMemo(() => sampleSite(heroTheme, { pages: 5 }), [heroTheme]);
-  const ctaTo = user && profile ? '/create' : '/login';
+  useEffect(() => {
+    if (user) setBusy(false);
+  }, [user]);
 
-  const links = [
-    { href: '#features', label: 'Features' },
-    { href: '#templates', label: 'Templates' },
-    { href: '#how', label: 'How it works' },
-    { href: '#faq', label: 'FAQ' },
-  ];
+  if (!configured) return <SetupNotice />;
+  if (loading) return <FullScreenLoader />;
+  if (user && profile) return <Navigate to={from && from !== '/login' ? from : '/dashboard'} replace />;
+  if (user && !profile) return <Navigate to="/onboarding" replace state={{ from }} />;
+
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await signIn();
+    } catch (e) {
+      setError(friendlyError(e));
+      setBusy(false);
+    }
+  };
 
   return (
-    <div className="bg-paper text-ink">
-      {/* ------------------------------------------------------------ navbar */}
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5">
-          <Link to="/" aria-label="NEWYEARLY home"><Logo /></Link>
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-            {links.slice(0, 3).map((l) => (
-              <a key={l.href} href={l.href} className="text-sm font-semibold text-zinc-600 transition hover:text-ink">{l.label}</a>
-            ))}
-          </nav>
-          <div className="hidden items-center gap-2 md:flex">
-            {user && profile ? (
-              <Link to="/dashboard" className={buttonClass('primary', 'sm')}>Open dashboard</Link>
-            ) : (
-              <>
-                <Link to="/login" className={buttonClass('ghost', 'sm')}>Login</Link>
-                <Link to="/login" className={buttonClass('dark', 'sm')}>Get Started</Link>
-              </>
-            )}
-          </div>
-          <button className="rounded-xl p-2 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu" aria-expanded={menu}>
-            {menu ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-        {menu && (
-          <div className="border-t border-line bg-paper px-5 pb-5 md:hidden">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setMenu(false)} className="block border-b border-line/60 py-3 text-sm font-semibold text-zinc-700">{l.label}</a>
-            ))}
-            <div className="mt-4 flex gap-2">
-              <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
-              <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
+    <div className="relative flex min-h-screen overflow-hidden bg-[#13103a]">
+      {/* atmosphere */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_10%,rgba(99,102,241,0.35),transparent),radial-gradient(60%_50%_at_90%_90%,rgba(246,217,138,0.14),transparent)]" />
+      {STARS.map((s, i) => (
+        <span key={i} className="pointer-events-none absolute text-[#f6d98a]" style={{ left: `${s.l}%`, top: `${s.t}%`, fontSize: s.s, opacity: 0.35, animation: `drift ${6 + (i % 5)}s ease-in-out ${s.d}s infinite` }} aria-hidden>
+          ✦
+        </span>
+      ))}
+
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:px-10">
+        <div className="hidden lg:block">
+          <Logo light />
+          <h2 className="mt-10 font-display text-6xl leading-[1.02] font-semibold text-white">
+            Create Something Special.
+            <br />
+            <em className="text-[#f6d98a]">Share Something Beautiful.</em>
+          </h2>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-indigo-100/80">
+            Build a personal, multi-page New Year 2027 greeting website for someone you love - no code, no designer, just your words.
+          </p>
+          <div className="mt-9 grid max-w-md grid-cols-2 gap-4">
+            <div className="-rotate-2 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+              <ThemeThumb themeId="midnight-gold" />
+            </div>
+            <div className="mt-6 rotate-2 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+              <ThemeThumb themeId="romantic-hearts" name="Ananya" />
             </div>
           </div>
-        )}
-      </header>
+        </div>
 
-      {/* -------------------------------------------------------------- hero */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 -right-40 h-[560px] w-[560px] rounded-full bg-indigo-200/40 blur-3xl" />
-        <div className="pointer-events-none absolute top-60 -left-40 h-[420px] w-[420px] rounded-full bg-amber-200/40 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20 lg:pb-28">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white px-3.5 py-1.5 text-xs font-bold tracking-wide text-indigo-700 shadow-sm">
-              <Sparkles size={14} /> NEW YEAR 2027 GREETING WEBSITES
-            </span>
-            <h1 className="mt-6 text-[2.7rem] leading-[1.03] font-extrabold tracking-tight sm:text-6xl lg:text-[4.4rem]">
-              Make New Year Wishes More <em className="font-display font-semibold text-indigo-600 italic">Personal.</em>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-600">
-              NEWYEARLY is a no-code builder for beautiful, multi-page greeting websites. Pick a theme, write from the heart, then share a link or QR code - your recipient opens it with one tap, no sign-in required.
+        <div className="mx-auto w-full max-w-md">
+          <div className="rounded-[28px] bg-white p-7 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)] sm:p-9">
+            <div className="lg:hidden">
+              <Logo />
+            </div>
+            <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700 lg:mt-0">
+              <Sparkles size={13} /> New Year 2027
+            </div>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">Welcome to NEWYEARLY</h1>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-500">Sign in to create, edit and share your greeting websites. It takes one click.</p>
+
+            <Button variant="secondary" size="lg" className="mt-7 w-full gap-3 !border-zinc-300" onClick={go} loading={busy}>
+              {!busy && <GoogleIcon />}
+              Continue with Google
+            </Button>
+            {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700">{error}</p>}
+
+            <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-zinc-50 p-3.5 text-xs leading-relaxed text-zinc-500">
+              <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-600" />
+              <span>We only use your Google name, email and photo to set up your account. The people you send greetings to never need to sign in.</span>
+            </div>
+            <p className="mt-6 text-center text-xs text-zinc-500">
+              By continuing you agree to our{' '}
+              <Link to="/terms" className="font-semibold text-indigo-600 hover:underline">Terms</Link> and{' '}
+              <Link to="/privacy" className="font-semibold text-indigo-600 hover:underline">Privacy Policy</Link>.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link to={ctaTo} className={buttonClass('primary', 'lg')}>
-                Create Your Website <ArrowRight size={18} />
-              </Link>
-              <a href="#templates" className={buttonClass('secondary', 'lg')}>Browse templates</a>
-            </div>
-            <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-zinc-500">
-              <li className="flex items-center gap-2"><Smartphone size={16} className="text-indigo-500" /> Mobile-first</li>
-              <li className="flex items-center gap-2"><Wand2 size={16} className="text-indigo-500" /> No code needed</li>
-              <li className="flex items-center gap-2"><Lock size={16} className="text-indigo-500" /> No login for recipients</li>
-            </ul>
           </div>
-
-          <div className="flex flex-col items-center">
-            <PhoneFrame className="h-[620px] w-[300px] sm:h-[660px] sm:w-[318px]">
-              <GreetingSite key={heroTheme} site={heroSite} />
-            </PhoneFrame>
-            <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Try a theme">
-              {HERO_THEMES.map((id) => (
-                <button
-                  key={id}
-                  onClick={() => setHeroTheme(id)}
-                  className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition', id === heroTheme ? 'border-ink bg-ink text-white' : 'border-line bg-white text-zinc-600 hover:border-zinc-400')}
-                >
-                  {getTheme(id).name}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-zinc-400">Live demo - tap Next to explore the pages.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------ how it works */}
-      <section id="how" className="border-y border-line bg-white py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">How it works</p>
-          <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">From blank page to beautiful greeting in minutes</h2>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {[
-              { n: '01', t: 'Choose a template', d: 'Browse ten distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
-              { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos, music and animations.' },
-              { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere - it just opens.' },
-            ].map((s) => (
-              <div key={s.n} className="relative rounded-3xl border border-line bg-paper p-7">
-                <span className="font-display text-6xl font-semibold text-indigo-200">{s.n}</span>
-                <h3 className="mt-3 text-xl font-bold">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600">{s.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------- templates */}
-      <section id="templates" className="py-20">
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">Featured templates</p>
-              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Ten themes. Ten personalities.</h2>
-            </div>
-            <Link to={ctaTo} className={buttonClass('secondary')}>Start with any theme <ArrowRight size={16} /></Link>
-          </div>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED.map((id) => {
-              const t = getTheme(id);
-              return (
-                <Link key={id} to={`/demo/${id}`} className="group block overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(28,26,36,0.35)]">
-                  <ThemeThumb themeId={id} className="transition duration-500 group-hover:scale-[1.03]" />
-                  <div className="flex items-center justify-between gap-3 p-5">
-                    <div>
-                      <h3 className="font-bold">{t.name}</h3>
-                      <p className="text-sm text-zinc-500">{t.tagline}</p>
-                    </div>
-                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-indigo-600">Preview <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-          <p className="mt-8 text-center text-sm text-zinc-500">
-            …plus {THEMES.length - FEATURED.length} more: {THEMES.filter((t) => !FEATURED.includes(t.id)).map((t) => t.name).join(', ')}.
+          <p className="mt-5 text-center text-sm text-indigo-100/70">
+            <Link to="/" className="hover:text-white">← Back to home</Link>
           </p>
         </div>
-      </section>
-
-      {/* ----------------------------------------------------------- features */}
-      <section id="features" className="bg-[#16123f] py-20 text-white">
-        <div className="mx-auto max-w-6xl px-5">
-          <p className="text-sm font-bold tracking-widest text-[#f6d98a] uppercase">Platform features</p>
-          <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Everything a heartfelt greeting needs. Nothing it doesn’t.</h2>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="bg-[#16123f] p-7 transition hover:bg-[#1c1750]">
-                <f.icon size={22} className="text-[#f6d98a]" />
-                <h3 className="mt-4 text-lg font-bold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-indigo-100/75">{f.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------- FAQ */}
-      <section id="faq" className="py-20">
-        <div className="mx-auto max-w-3xl px-5">
-          <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">FAQ</p>
-          <h2 className="mt-3 font-display text-5xl font-semibold sm:text-6xl">Questions, answered</h2>
-          <div className="mt-10 divide-y divide-line rounded-3xl border border-line bg-white">
-            {FAQ.map((f, i) => (
-              <div key={f.q}>
-                <button className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
-                  <span className="font-semibold">{f.q}</span>
-                  <ChevronDown size={18} className={cn('shrink-0 text-zinc-400 transition', open === i && 'rotate-180')} />
-                </button>
-                {open === i && <p className="px-6 pb-5 text-sm leading-relaxed text-zinc-600">{f.a}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------- CTA */}
-      <section className="px-5 pb-20">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-indigo-600 px-7 py-14 text-center text-white sm:py-20">
-          <h2 className="mx-auto max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Someone is waiting for your message.</h2>
-          <p className="mx-auto mt-4 max-w-lg text-indigo-100">Start building their New Year 2027 surprise today.</p>
-          <Link to={ctaTo} className={buttonClass('secondary', 'lg', 'mt-8 !border-transparent')}>Create Your Website <ArrowRight size={18} /></Link>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------- footer */}
-      <footer className="border-t border-line bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-5 py-8 text-sm text-zinc-500 sm:flex-row">
-          <Logo />
-          <nav className="flex gap-6 font-medium" aria-label="Footer">
-            <Link to="/privacy" className="hover:text-ink">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-ink">Terms</Link>
-            <Link to="/contact" className="hover:text-ink">Contact</Link>
-          </nav>
-          <p>© {new Date().getFullYear()} NEWYEARLY</p>
-        </div>
-      </footer>
+      </div>
     </div>
   );
 }
