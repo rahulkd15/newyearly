@@ -246,7 +246,7 @@ export function validateForPublish(p: EditableProject): string[] {
   p.pages.forEach((pg, i) => {
     const c = pg.content;
     if (!c.heading.trim() && !c.body.trim() && c.items.length === 0 && c.images.length === 0) {
-      errors.push(`Page ${i + 1} (“${pg.title}”) is empty — add a heading or some text.`);
+      errors.push(`Page ${i + 1} (“${pg.title}”) is empty - add a heading or some text.`);
     }
   });
   return errors;
