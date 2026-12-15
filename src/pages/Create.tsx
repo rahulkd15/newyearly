@@ -88,7 +88,7 @@ export default function Create() {
     setBusy(true);
     try {
       const id = await createProject(user.uid, { ...form, themeId });
-      toast.success('Website created — let’s make it yours');
+      toast.success('Website created - let’s make it yours');
       navigate(`/editor/${id}`, { replace: true });
     } catch (e) {
       toast.error(friendlyError(e));
@@ -152,7 +152,7 @@ export default function Create() {
             </div>
           </div>
 
-          <Field label="Short description" className="mt-6" hint={`${form.description.length}/400 — this becomes the welcome message. We wrote a starter you can edit.`} error={errors.description}>
+          <Field label="Short description" className="mt-6" hint={`${form.description.length}/400 - this becomes the welcome message. We wrote a starter you can edit.`} error={errors.description}>
             <Textarea value={form.description} onChange={(e) => set('description', e.target.value)} maxLength={400} rows={3} />
           </Field>
 
@@ -183,7 +183,7 @@ export default function Create() {
       {step === 2 && (
         <div>
           <h2 className="font-display text-4xl font-semibold text-ink sm:text-5xl">Pick a theme</h2>
-          <p className="mt-2 mb-7 text-sm text-zinc-500">Previews use {form.recipientName.trim() ? `${form.recipientName.trim()}’s` : 'your'} details. You can switch themes later — your content always stays.</p>
+          <p className="mt-2 mb-7 text-sm text-zinc-500">Previews use {form.recipientName.trim() ? `${form.recipientName.trim()}’s` : 'your'} details. You can switch themes later - your content always stays.</p>
           <ThemeGallery selectedId={themeId} onSelect={setThemeId} onPreview={setPreview} recipient={form.recipientName} />
           <div className="sticky bottom-0 z-10 mt-8 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-paper/90 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
             <Button variant="secondary" onClick={() => setStep(1)} disabled={busy}><ArrowLeft size={16} /> Back</Button>
