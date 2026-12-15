@@ -69,3 +69,7 @@ export default function Legal({ kind }: { kind: Kind }) {
     Chat with us on WhatsApp
   </a>
 )}
+      </main>
+    </div>
+  );
+}
