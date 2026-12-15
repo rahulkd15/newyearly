@@ -1,7 +1,7 @@
 import type { Relationship, SiteData } from '@/types';
 import { buildDefaultPages, defaultDesignSettings } from './defaults';
 
-/** Template demo content (clearly sample data — used only for theme previews, never saved). */
+/** Template demo content (clearly sample data - used only for theme previews, never saved). */
 export function sampleSite(
   themeId: string,
   opts: { recipient?: string; sender?: string; relationship?: Relationship; description?: string; pages?: number } = {},
