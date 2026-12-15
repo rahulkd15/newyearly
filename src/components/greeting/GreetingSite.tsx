@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { SiteData, SitePage } from '@/types';
 import { resolveTheme } from '@/data/themes';
@@ -17,6 +18,8 @@ export interface GreetingSiteProps {
   selectedField?: string | null;
   onSelectField?: (f: string | null) => void;
   className?: string;
+  /** Show a public call-to-action on the last page of published greetings. */
+  showCreateCta?: boolean;
 }
 
 const FLOATS = [
@@ -78,7 +81,7 @@ function Typed({ text, enabled }: { text: string; enabled: boolean }) {
   );
 }
 
-export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, className }: GreetingSiteProps) {
+export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, className, showCreateCta = false }: GreetingSiteProps) {
   const { designSettings: design, pages } = site;
   const reduceMotion = useReducedMotion();
   const { theme, colors, vars } = useMemo(() => resolveTheme(site.themeId, design), [site.themeId, design]);
@@ -207,7 +210,37 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
 
       {/* navigation */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-        <div className="pointer-events-auto mx-auto flex max-w-2xl items-center justify-between gap-3">
+        <div className="pointer-events-auto mx-auto flex max-w-2xl flex-col items-center gap-3">
+          {showCreateCta && !editable && index === last && (
+            <div
+              className="w-full max-w-md rounded-2xl border p-4 text-center shadow-lg backdrop-blur-md"
+              style={{
+                backgroundColor: 'var(--gs-surface)',
+                borderColor: 'var(--gs-border)',
+                color: 'var(--gs-text)',
+                boxShadow: '0 12px 36px rgba(0,0,0,0.14)',
+              }}
+            >
+              <p className="text-sm font-semibold tracking-wide" style={{ color: 'var(--gs-text)' }}>
+                Create a greeting of your own
+              </p>
+              <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--gs-muted)' }}>
+                Make a thoughtful greeting website for someone special.
+              </p>
+              <Link
+                to="/"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  backgroundColor: 'var(--gs-primary)',
+                  color: 'var(--gs-on-primary)',
+                  outlineColor: 'var(--gs-primary)',
+                }}
+              >
+                Create Your Own Greeting <ArrowRight size={17} />
+              </Link>
+            </div>
+          )}
+          <div className="flex w-full items-center justify-between gap-3">
           <button className="gs-nav-btn" disabled={index === 0} onClick={() => go(index - 1)} aria-label={prevLabel}>
             <ChevronLeft size={16} />
             <span className="max-w-[6.5rem] truncate">{prevLabel}</span>
@@ -237,6 +270,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
             <span className="max-w-[6.5rem] truncate">{nextLabel}</span>
             <ChevronRight size={16} />
           </button>
+          </div>
         </div>
       </div>
 
