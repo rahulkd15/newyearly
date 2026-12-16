@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, EyeOff, Pencil, PartyPopper, Rocket } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, EyeOff, Pencil, PartyPopper, Rocket, Trash2 } from 'lucide-react';
 import { useProjects } from '@/context/ProjectsContext';
 import { useToast } from '@/context/ToastContext';
 import SharePanel from '@/components/share/SharePanel';
@@ -88,6 +88,7 @@ export default function Share() {
             <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-line pt-6">
               <Link to={`/editor/${project.id}`} className={buttonClass('secondary', 'sm')}><Pencil size={14} /> Edit website</Link>
               <Button variant="secondary" size="sm" onClick={() => actions.askUnpublish(project)}><EyeOff size={14} /> Unpublish</Button>
+              <Button variant="ghost" size="sm" className="text-rose-600 hover:bg-rose-50 hover:text-rose-700" onClick={() => actions.askDelete(project)}><Trash2 size={14} /> Delete</Button>
               <p className="basis-full text-xs text-zinc-500 sm:ml-auto sm:basis-auto">Changed something? Open the editor and press “Publish changes”. The link stays the same.</p>
             </div>
           </div>
