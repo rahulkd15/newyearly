@@ -1,4 +1,5 @@
-import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
@@ -28,7 +29,7 @@ type Size = 'sm' | 'md' | 'lg';
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', className?: string) {
   return cn(
-    'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50',
     size === 'sm' && 'h-9 px-3.5 text-[13px]',
     size === 'md' && 'h-11 px-5 text-sm',
     size === 'lg' && 'h-13 px-7 text-[15px]',
@@ -146,23 +147,25 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
   className?: string;
 }) {
+  const pillId = useId();
   return (
     <div className={cn('inline-flex w-full rounded-xl bg-zinc-100 p-1', className)} role="tablist">
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          role="tab"
-          aria-selected={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            'flex-1 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition',
-            o.value === value ? 'bg-white text-ink shadow-sm' : 'text-zinc-500 hover:text-ink',
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={String(o.value)}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(o.value)}
+            className={cn('relative flex-1 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200 active:scale-[0.97]', active ? 'text-ink' : 'text-zinc-500 hover:text-ink')}
+          >
+            {active && <motion.span layoutId={`seg-${pillId}`} className="absolute inset-0 rounded-lg bg-white shadow-sm" transition={{ type: 'spring', stiffness: 460, damping: 38 }} />}
+            <span className="relative">{o.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
