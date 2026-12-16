@@ -11,6 +11,7 @@ import { ElementPanel } from '@/components/editor/FieldEditor';
 import type { EditorCtx, Tab } from '@/components/editor/ctx';
 import { FIELD_LABELS } from '@/components/editor/ctx';
 import { useEditableProject, type SaveState } from '@/hooks/useEditableProject';
+import { PageEnter } from '@/components/ui/motion';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { toSite } from '@/lib/validation';
 import type { DesignSettings, EditableProject, SitePage } from '@/types';
@@ -190,7 +191,7 @@ export default function Editor() {
                 </button>
               ))}
             </nav>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{panel}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain"><PageEnter key={tab}>{panel}</PageEnter></div>
           </div>
         )}
 
