@@ -91,7 +91,7 @@ export default function Settings() {
           <AlertTriangle className="mt-0.5 shrink-0 text-rose-600" size={20} />
           <div className="flex-1">
             <h2 className="text-lg font-extrabold text-rose-700">Delete account</h2>
-            <p className="mt-1 text-sm leading-relaxed text-rose-900/70">Permanently deletes your profile, every project, all published websites (their links and QR codes stop working) and uploaded images. This can’t be undone.</p>
+            <p className="mt-1 text-sm leading-relaxed text-rose-900/70">Permanently deletes your profile, every project, and all published websites (their links and QR codes stop working). Photos you uploaded are kept by our image host and may stay reachable by their direct link. This can’t be undone.</p>
             <Button variant="danger" className="mt-4" onClick={() => { setConfirmText(''); setDelOpen(true); }}>Delete my account</Button>
           </div>
         </div>
