@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { resolveTheme, getTheme } from '@/data/themes';
 import { defaultDesignSettings } from '@/data/defaults';
 import { cn } from '@/utils/cn';
@@ -6,7 +7,7 @@ import { cn } from '@/utils/cn';
  * A crisp miniature of a theme's welcome page. Rendered with real theme tokens
  * (colours, fonts, frames) so what you see is what the greeting will look like.
  */
-export default function ThemeThumb({
+function ThemeThumb({
   themeId,
   name,
   className,
@@ -15,7 +16,7 @@ export default function ThemeThumb({
   name?: string;
   className?: string;
 }) {
-  const { theme, vars } = resolveTheme(themeId, defaultDesignSettings(themeId));
+  const { theme, vars } = useMemo(() => resolveTheme(themeId, defaultDesignSettings(themeId)), [themeId]);
   const t = getTheme(themeId);
   const dots = [0.18, 0.72, 0.4, 0.86, 0.1, 0.58];
   return (
@@ -82,3 +83,5 @@ export default function ThemeThumb({
     </div>
   );
 }
+
+export default memo(ThemeThumb);
