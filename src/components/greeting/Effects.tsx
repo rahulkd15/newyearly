@@ -83,8 +83,11 @@ export default function Effects(props: EffectsProps) {
     let drawn = false;
     let last = performance.now();
     let raf = 0;
+    let running = false;
+    let onScreen = true;
 
     const frame = (now: number) => {
+      if (!running) return;
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
@@ -212,10 +215,31 @@ export default function Effects(props: EffectsProps) {
       });
       ctx.globalAlpha = 1;
     };
-    raf = requestAnimationFrame(frame);
-    return () => {
+    // Only animate while the canvas is actually visible: keeps page scrolling smooth and saves battery.
+    const start = () => {
+      if (running || !onScreen || document.hidden) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      running = false;
       cancelAnimationFrame(raf);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) start();
+      else stop();
+    });
+    io.observe(canvas);
+    const onVisibility = () => (document.hidden ? stop() : start());
+    document.addEventListener('visibilitychange', onVisibility);
+    start();
+    return () => {
+      stop();
+      io.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
