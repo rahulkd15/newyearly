@@ -1,10 +1,9 @@
-import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ImagePlus, Link2, Loader2, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Check, ImagePlus, Loader2, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { Button, Input, Textarea } from '@/components/ui/primitives';
 import { useToast } from '@/context/ToastContext';
 import { friendlyError } from '@/lib/firebase';
 import { uploadProjectImage } from '@/lib/upload';
-import { safeUrl } from '@/lib/validation';
 import { HEX_RE } from '@/data/themes';
 import type { GalleryImage } from '@/types';
 import { cn } from '@/utils/cn';
@@ -127,32 +126,36 @@ export function SliderField({ label, value, min, max, step, onChange, format }: 
   );
 }
 
-/** Image from a pasted URL or an upload to Firebase Storage. */
+/** Image picked from the device. It is uploaded automatically (via /api/upload-image → ImgBB) and the returned link is saved. */
 export function ImageField({ ownerId, projectId, url, onChange, compact }: { ownerId: string; projectId: string; url: string; onChange: (url: string) => void; compact?: boolean }) {
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  const busyRef = useRef(false);
+  const doneTimer = useRef<number>(0);
   const [busy, setBusy] = useState(false);
-  const [link, setLink] = useState('');
-  const [showLink, setShowLink] = useState(false);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => () => window.clearTimeout(doneTimer.current), []);
 
   const onFile = async (f?: File) => {
-    if (!f) return;
+    if (!f || busyRef.current) return; // ignore double-taps while an upload is running
+    busyRef.current = true;
     setBusy(true);
+    setDone(false);
     try {
-      onChange(await uploadProjectImage(ownerId, projectId, f));
+      const uploaded = await uploadProjectImage(ownerId, projectId, f);
+      onChange(uploaded);
+      toast.success('Image uploaded.');
+      setDone(true);
+      window.clearTimeout(doneTimer.current);
+      doneTimer.current = window.setTimeout(() => setDone(false), 3000);
     } catch (e) {
       toast.error(friendlyError(e));
     } finally {
+      busyRef.current = false;
       setBusy(false);
       if (fileRef.current) fileRef.current.value = '';
     }
-  };
-  const applyLink = () => {
-    const u = safeUrl(link);
-    if (!u) return toast.error('Please paste a valid https:// image link.');
-    onChange(u);
-    setLink('');
-    setShowLink(false);
   };
 
   return (
@@ -161,21 +164,18 @@ export function ImageField({ ownerId, projectId, url, onChange, compact }: { own
         <div className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-zinc-100', compact ? 'h-14 w-14' : 'h-20 w-20')}>
           {url ? <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" /> : <ImagePlus size={20} className="text-zinc-400" />}
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
-          <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()} disabled={busy}>
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />} {url ? 'Replace' : 'Upload'}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setShowLink((s) => !s)}><Link2 size={14} /> Link</Button>
-          {url && <Button variant="ghost" size="sm" onClick={() => onChange('')} aria-label="Remove image"><X size={14} /></Button>}
+        <div className="min-w-0">
+          <div className="flex flex-wrap gap-1.5">
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+            <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()} disabled={busy}>
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />} {busy ? 'Uploading…' : url ? 'Replace' : 'Upload'}
+            </Button>
+            {url && <Button variant="ghost" size="sm" onClick={() => onChange('')} disabled={busy} aria-label="Remove image"><X size={14} /></Button>}
+          </div>
+          {busy && <p className="mt-1.5 text-[11px] text-zinc-500">Uploading your image, please wait…</p>}
+          {done && !busy && <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-emerald-600"><Check size={12} /> Uploaded</p>}
         </div>
       </div>
-      {showLink && (
-        <div className="flex gap-1.5">
-          <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…/photo.jpg" className="h-9" onKeyDown={(e) => e.key === 'Enter' && applyLink()} />
-          <Button size="sm" onClick={applyLink}>Add</Button>
-        </div>
-      )}
     </div>
   );
 }
