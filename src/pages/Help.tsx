@@ -1,9 +1,8 @@
 
-import { useState } from 'react';
-import { ChevronDown, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { buttonClass } from '@/components/ui/primitives';
-import { cn } from '@/utils/cn';
+import { Accordion } from '@/components/ui/motion';
 
 const SUPPORT_WHATSAPP = '917004420612';
 
@@ -19,33 +18,9 @@ const ITEMS = [
 
 export default function Help() {
   usePageTitle('Help & Support');
-  const [open, setOpen] = useState<number | null>(0);
-
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <div className="divide-y divide-line rounded-3xl border border-line bg-white">
-        {ITEMS.map((f, i) => (
-          <div key={f.q}>
-            <button
-              className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-              onClick={() => setOpen(open === i ? null : i)}
-              aria-expanded={open === i}
-            >
-              <span className="font-semibold text-ink">{f.q}</span>
-              <ChevronDown
-                size={18}
-                className={cn('shrink-0 text-zinc-400 transition', open === i && 'rotate-180')}
-              />
-            </button>
-
-            {open === i && (
-              <p className="px-6 pb-5 text-sm leading-relaxed text-zinc-600">
-                {f.a}
-              </p>
-            )}
-          </div>
-        ))}
-      </div>
+      <Accordion items={ITEMS} className="h-fit" />
 
       <aside className="h-fit rounded-3xl border border-line bg-white p-6">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-50 text-green-600">
