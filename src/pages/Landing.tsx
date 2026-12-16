@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brush, ChevronDown, Layers, Lock, Menu, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Brush, Layers, Lock, Menu, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo, buttonClass } from '@/components/ui/primitives';
 import PhoneFrame from '@/components/ui/PhoneFrame';
+import { Accordion, EASE, Reveal } from '@/components/ui/motion';
 import GreetingSite from '@/components/greeting/GreetingSite';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
 import { THEMES, getTheme } from '@/data/themes';
@@ -37,7 +39,6 @@ export default function Landing() {
   const { user, profile } = useAuth();
   const [heroTheme, setHeroTheme] = useState(HERO_THEMES[0]);
   const [menu, setMenu] = useState(false);
-  const [open, setOpen] = useState<number | null>(0);
   const heroSite = useMemo(() => sampleSite(heroTheme, { pages: 5 }), [heroTheme]);
   const ctaTo = user && profile ? '/create' : '/login';
 
@@ -51,7 +52,7 @@ export default function Landing() {
   return (
     <div className="bg-paper text-ink">
       {/* ------------------------------------------------------------ navbar */}
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/95 [transform:translateZ(0)]">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5">
           <Link to="/" aria-label="NEWYEARLY home"><Logo /></Link>
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
@@ -69,12 +70,21 @@ export default function Landing() {
               </>
             )}
           </div>
-          <button className="rounded-xl p-2 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu" aria-expanded={menu}>
+          <button className="rounded-xl p-2 transition active:scale-90 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu" aria-expanded={menu}>
             {menu ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
+        <AnimatePresence initial={false}>
         {menu && (
-          <div className="border-t border-line bg-paper px-5 pb-5 md:hidden">
+          <motion.div
+            key="mobile-menu"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="overflow-hidden border-t border-line bg-paper px-5 md:hidden"
+          >
+            <div className="pb-5">
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setMenu(false)} className="block border-b border-line/60 py-3 text-sm font-semibold text-zinc-700">{l.label}</a>
             ))}
@@ -82,16 +92,18 @@ export default function Landing() {
               <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
               <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
             </div>
-          </div>
+            </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </header>
 
       {/* -------------------------------------------------------------- hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 -right-40 h-[560px] w-[560px] rounded-full bg-indigo-200/40 blur-3xl" />
-        <div className="pointer-events-none absolute top-60 -left-40 h-[420px] w-[420px] rounded-full bg-amber-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute -top-40 -right-40 h-[560px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(199,210,254,0.55),transparent)]" />
+        <div className="pointer-events-none absolute top-60 -left-40 h-[420px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(253,230,138,0.55),transparent)]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20 lg:pb-28">
-          <div>
+          <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
             <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white px-3.5 py-1.5 text-xs font-bold tracking-wide text-indigo-700 shadow-sm">
               <Sparkles size={14} /> NEW YEAR 2027 GREETING WEBSITES
             </span>
@@ -112,44 +124,49 @@ export default function Landing() {
               <li className="flex items-center gap-2"><Wand2 size={16} className="text-indigo-500" /> No code needed</li>
               <li className="flex items-center gap-2"><Lock size={16} className="text-indigo-500" /> No login for recipients</li>
             </ul>
-          </div>
+          </motion.div>
 
-          <div className="flex flex-col items-center">
+          <motion.div className="flex flex-col items-center" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease: EASE }}>
             <PhoneFrame className="h-[620px] w-[300px] sm:h-[660px] sm:w-[318px]">
-              <GreetingSite key={heroTheme} site={heroSite} />
+              {/* chainScroll: scrolling inside the phone works, and at its end the page behind keeps scrolling */}
+              <GreetingSite key={heroTheme} site={heroSite} chainScroll />
             </PhoneFrame>
             <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Try a theme">
               {HERO_THEMES.map((id) => (
                 <button
                   key={id}
                   onClick={() => setHeroTheme(id)}
-                  className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition', id === heroTheme ? 'border-ink bg-ink text-white' : 'border-line bg-white text-zinc-600 hover:border-zinc-400')}
+                  className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition duration-200 active:scale-95', id === heroTheme ? 'border-ink bg-ink text-white' : 'border-line bg-white text-zinc-600 hover:border-zinc-400')}
                 >
                   {getTheme(id).name}
                 </button>
               ))}
             </div>
             <p className="mt-3 text-xs text-zinc-400">Live demo - tap Next to explore the pages.</p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ------------------------------------------------------ how it works */}
       <section id="how" className="border-y border-line bg-white py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">How it works</p>
-          <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">From blank page to beautiful greeting in minutes</h2>
+          <Reveal>
+            <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">How it works</p>
+            <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">From blank page to beautiful greeting in minutes</h2>
+          </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
               { n: '01', t: 'Choose a template', d: 'Browse ten distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
               { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos, music and animations.' },
               { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere - it just opens.' },
-            ].map((s) => (
-              <div key={s.n} className="relative rounded-3xl border border-line bg-paper p-7">
-                <span className="font-display text-6xl font-semibold text-indigo-200">{s.n}</span>
-                <h3 className="mt-3 text-xl font-bold">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600">{s.d}</p>
-              </div>
+            ].map((s, i) => (
+              <Reveal key={s.n} delay={i * 0.09} className="h-full">
+                <div className="relative h-full rounded-3xl border border-line bg-paper p-7 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_-26px_rgba(28,26,36,0.3)]">
+                  <span className="font-display text-6xl font-semibold text-indigo-200">{s.n}</span>
+                  <h3 className="mt-3 text-xl font-bold">{s.t}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-600">{s.d}</p>
+                </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -158,18 +175,19 @@ export default function Landing() {
       {/* ---------------------------------------------------------- templates */}
       <section id="templates" className="py-20">
         <div className="mx-auto max-w-6xl px-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">Featured templates</p>
               <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Ten themes. Ten personalities.</h2>
             </div>
             <Link to={ctaTo} className={buttonClass('secondary')}>Start with any theme <ArrowRight size={16} /></Link>
-          </div>
+          </Reveal>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED.map((id) => {
+            {FEATURED.map((id, i) => {
               const t = getTheme(id);
               return (
-                <Link key={id} to={`/demo/${id}`} className="group block overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(28,26,36,0.35)]">
+                <Reveal key={id} delay={(i % 3) * 0.08}>
+                <Link to={`/demo/${id}`} className="group block overflow-hidden rounded-3xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(28,26,36,0.35)] active:scale-[0.99]">
                   <ThemeThumb themeId={id} className="transition duration-500 group-hover:scale-[1.03]" />
                   <div className="flex items-center justify-between gap-3 p-5">
                     <div>
@@ -179,6 +197,7 @@ export default function Landing() {
                     <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-indigo-600">Preview <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
                   </div>
                 </Link>
+                </Reveal>
               );
             })}
           </div>
@@ -191,46 +210,46 @@ export default function Landing() {
       {/* ----------------------------------------------------------- features */}
       <section id="features" className="bg-[#16123f] py-20 text-white">
         <div className="mx-auto max-w-6xl px-5">
-          <p className="text-sm font-bold tracking-widest text-[#f6d98a] uppercase">Platform features</p>
-          <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Everything a heartfelt greeting needs. Nothing it doesn’t.</h2>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+          <Reveal>
+            <p className="text-sm font-bold tracking-widest text-[#f6d98a] uppercase">Platform features</p>
+            <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Everything a heartfelt greeting needs. Nothing it doesn’t.</h2>
+          </Reveal>
+          <Reveal delay={0.1} y={26} className="mt-12">
+          <div className="grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
-              <div key={f.title} className="bg-[#16123f] p-7 transition hover:bg-[#1c1750]">
+              <div key={f.title} className="bg-[#16123f] p-7 transition-colors duration-300 hover:bg-[#1c1750]">
                 <f.icon size={22} className="text-[#f6d98a]" />
                 <h3 className="mt-4 text-lg font-bold">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-indigo-100/75">{f.text}</p>
               </div>
             ))}
           </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ---------------------------------------------------------------- FAQ */}
       <section id="faq" className="py-20">
         <div className="mx-auto max-w-3xl px-5">
-          <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">FAQ</p>
-          <h2 className="mt-3 font-display text-5xl font-semibold sm:text-6xl">Questions, answered</h2>
-          <div className="mt-10 divide-y divide-line rounded-3xl border border-line bg-white">
-            {FAQ.map((f, i) => (
-              <div key={f.q}>
-                <button className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
-                  <span className="font-semibold">{f.q}</span>
-                  <ChevronDown size={18} className={cn('shrink-0 text-zinc-400 transition', open === i && 'rotate-180')} />
-                </button>
-                {open === i && <p className="px-6 pb-5 text-sm leading-relaxed text-zinc-600">{f.a}</p>}
-              </div>
-            ))}
-          </div>
+          <Reveal>
+            <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">FAQ</p>
+            <h2 className="mt-3 font-display text-5xl font-semibold sm:text-6xl">Questions, answered</h2>
+          </Reveal>
+          <Reveal delay={0.1} className="mt-10">
+            <Accordion items={FAQ} />
+          </Reveal>
         </div>
       </section>
 
       {/* ---------------------------------------------------------------- CTA */}
       <section className="px-5 pb-20">
+        <Reveal>
         <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-indigo-600 px-7 py-14 text-center text-white sm:py-20">
           <h2 className="mx-auto max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Someone is waiting for your message.</h2>
           <p className="mx-auto mt-4 max-w-lg text-indigo-100">Start building their New Year 2027 surprise today.</p>
           <Link to={ctaTo} className={buttonClass('secondary', 'lg', 'mt-8 !border-transparent')}>Create Your Website <ArrowRight size={18} /></Link>
         </div>
+        </Reveal>
       </section>
 
       {/* ------------------------------------------------------------- footer */}
