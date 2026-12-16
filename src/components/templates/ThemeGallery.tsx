@@ -83,7 +83,7 @@ export function ThemePreviewModal({
   return (
     <AnimatePresence>
       {themeId && site && theme && (
-        <motion.div className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/80 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="fixed inset-0 z-[95] flex items-center justify-center bg-ink/85" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <button onClick={onClose} className="absolute top-4 right-4 z-10 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25" aria-label="Close preview">
             <X size={20} />
           </button>
