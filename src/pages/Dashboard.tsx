@@ -5,6 +5,7 @@ import ProjectCard from '@/components/projects/ProjectCard';
 import { useProjectActions } from '@/components/projects/useProjectActions';
 import { EmptyState, Skeleton, buttonClass } from '@/components/ui/primitives';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { Rise } from '@/components/ui/motion';
 
 export function ProjectSkeletons({ count = 3 }: { count?: number }) {
   return (
@@ -52,8 +53,9 @@ export default function Dashboard() {
   return (
     <div className="space-y-10">
       <section aria-label="Statistics" className="grid gap-4 sm:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.label} className="flex items-center gap-4 rounded-3xl border border-line bg-white p-5">
+        {stats.map((s, i) => (
+          <Rise key={s.label} index={i}>
+          <div className="flex items-center gap-4 rounded-3xl border border-line bg-white p-5">
             <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${s.tone}`}>
               <s.icon size={22} />
             </span>
@@ -62,6 +64,7 @@ export default function Dashboard() {
               <p className="mt-1.5 text-sm font-medium text-zinc-500">{s.label}</p>
             </div>
           </div>
+          </Rise>
         ))}
       </section>
 
@@ -82,8 +85,10 @@ export default function Dashboard() {
           <NoProjects />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {projects.slice(0, 6).map((p) => (
-              <ProjectCard key={p.id} project={p} actions={actions} />
+            {projects.slice(0, 6).map((p, i) => (
+              <Rise key={p.id} index={i} className="h-full">
+                <ProjectCard project={p} actions={actions} />
+              </Rise>
             ))}
           </div>
         )}
