@@ -25,6 +25,15 @@
 }
 
 html, body, #root { min-height: 100%; }
+html {
+  scroll-behavior: smooth; /* menu / "#features" style links glide instead of jumping */
+  -webkit-tap-highlight-color: transparent;
+}
+section[id] { scroll-margin-top: 84px; } /* keeps headings clear of the sticky header */
+a, button, [role="button"], input, select, textarea, summary { touch-action: manipulation; } /* no tap delay */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
 body {
   margin: 0;
   font-family: var(--font-sans);
