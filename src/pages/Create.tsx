@@ -10,6 +10,7 @@ import { DEFAULT_THEME_ID, THEMES } from '@/data/themes';
 import { defaultDescription, isDefaultDescription } from '@/data/defaults';
 import { Button, Field, Input, Textarea } from '@/components/ui/primitives';
 import { ThemeGallery, ThemePreviewModal } from '@/components/templates/ThemeGallery';
+import { PageEnter } from '@/components/ui/motion';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { cn } from '@/utils/cn';
 
@@ -116,6 +117,7 @@ export default function Create() {
         })}
       </ol>
 
+      <PageEnter key={step}>
       {step === 1 && (
         <form
           className="rounded-3xl border border-line bg-white p-6 sm:p-9"
@@ -185,7 +187,7 @@ export default function Create() {
           <h2 className="font-display text-4xl font-semibold text-ink sm:text-5xl">Pick a theme</h2>
           <p className="mt-2 mb-7 text-sm text-zinc-500">Previews use {form.recipientName.trim() ? `${form.recipientName.trim()}’s` : 'your'} details. You can switch themes later - your content always stays.</p>
           <ThemeGallery selectedId={themeId} onSelect={setThemeId} onPreview={setPreview} recipient={form.recipientName} />
-          <div className="sticky bottom-0 z-10 mt-8 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-paper/90 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+          <div className="sticky bottom-0 z-10 mt-8 -mx-4 flex items-center justify-between gap-3 border-t border-line bg-paper/95 px-4 py-4 sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
             <Button variant="secondary" onClick={() => setStep(1)} disabled={busy}><ArrowLeft size={16} /> Back</Button>
             <Button size="lg" onClick={create} loading={busy}><Wand2 size={17} /> Create website</Button>
           </div>
@@ -200,6 +202,7 @@ export default function Create() {
           />
         </div>
       )}
+      </PageEnter>
     </div>
   );
 }
