@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, CopyPlus, Eye, MoreHorizontal, Pencil, QrCode, Share2, Trash2, EyeOff } from 'lucide-react';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
@@ -8,14 +9,14 @@ import { timeAgo } from '@/lib/share';
 import type { Project } from '@/types';
 import type { ProjectActions } from './useProjectActions';
 
-export default function ProjectCard({ project: p, actions }: { project: Project; actions: ProjectActions }) {
+function ProjectCard({ project: p, actions }: { project: Project; actions: ProjectActions }) {
   const theme = getTheme(p.themeId);
   const live = p.status === 'published';
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(28,26,36,0.04)] transition hover:shadow-[0_20px_40px_-22px_rgba(28,26,36,0.3)]">
-      <Link to={`/editor/${p.id}`} className="relative block overflow-hidden" aria-label={`Edit ${p.projectName}`}>
+    <article className="group flex h-full flex-col rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(28,26,36,0.04)] transition-shadow duration-300 hover:shadow-[0_20px_40px_-22px_rgba(28,26,36,0.3)]">
+      <Link to={`/editor/${p.id}`} className="relative block overflow-hidden rounded-t-3xl" aria-label={`Edit ${p.projectName}`}>
         <ThemeThumb themeId={p.themeId} name={p.recipientName} className="transition duration-500 group-hover:scale-[1.03]" />
-        <Badge tone={live ? 'green' : 'amber'} className="absolute top-3 left-3 bg-white/95 shadow-sm backdrop-blur">
+        <Badge tone={live ? 'green' : 'amber'} className="absolute top-3 left-3 bg-white/95 shadow-sm">
           <span className={`h-1.5 w-1.5 rounded-full ${live ? 'bg-emerald-500' : 'bg-amber-500'}`} />
           {live ? 'Published' : 'Draft'}
         </Badge>
@@ -69,3 +70,5 @@ export default function ProjectCard({ project: p, actions }: { project: Project;
     </article>
   );
 }
+
+export default memo(ProjectCard);
