@@ -13,7 +13,7 @@ const ITEMS = [
   { q: 'How do I change something after publishing?', a: 'Open the project, edit it, and press “Publish changes”. The link and QR code stay the same.' },
   { q: 'How do I take my website offline?', a: 'In My Projects, open the ⋯ menu on the card and choose Unpublish. The link stops working immediately and your project stays safe in your account.' },
   { q: 'What do the {{recipient}} and {{sender}} tags mean?', a: 'They’re placeholders that automatically become the names saved in your project, so changing a name updates every page. You can insert them with the quick buttons under each text field.' },
-  { q: 'Why can’t I upload a photo?', a: 'Photo upload needs Firebase Storage to be enabled for the project. You can always paste an image link instead.' },
+  { q: 'Why can’t I upload a photo?', a: 'Tap Upload, choose a photo and wait for the “Uploaded” message. Make sure you are signed in and online, and try a JPG, PNG or WebP photo (up to 12 MB). If it still fails, wait a moment and try again.' },
   { q: 'Will music play automatically?', a: 'No. Visitors always have to press Play first - browsers also require it.' },
 ];
 
