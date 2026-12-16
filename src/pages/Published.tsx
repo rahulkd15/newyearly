@@ -2,14 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CloudOff, EyeOff } from 'lucide-react';
 import GreetingSite from '@/components/greeting/GreetingSite';
+import DeletedSite from '@/components/greeting/DeletedSite';
 import { SetupNotice } from '@/components/routing/Guards';
 import { Button, buttonClass } from '@/components/ui/primitives';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { getPublishedSite } from '@/lib/projects';
+import { getPublishedState } from '@/lib/projects';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import type { PublishedSite } from '@/types';
 
-type State = { status: 'loading' } | { status: 'ready'; site: PublishedSite } | { status: 'unavailable' } | { status: 'error' };
+type State = { status: 'loading' } | { status: 'ready'; site: PublishedSite } | { status: 'deleted'; themeId: string } | { status: 'unavailable' } | { status: 'error' };
 
 export function Unavailable() {
   usePageTitle('This website is currently unavailable', { noindex: true });
@@ -34,8 +35,8 @@ export default function Published() {
 
   const load = useCallback(() => {
     setState({ status: 'loading' });
-    getPublishedSite(slug.toLowerCase())
-      .then((site) => setState(site ? { status: 'ready', site } : { status: 'unavailable' }))
+    getPublishedState(slug.toLowerCase())
+      .then((r) => setState(r.kind === 'site' ? { status: 'ready', site: r.site } : r.kind === 'deleted' ? { status: 'deleted', themeId: r.themeId } : { status: 'unavailable' }))
       .catch(() => setState({ status: 'error' }));
   }, [slug]);
 
@@ -43,7 +44,7 @@ export default function Published() {
     if (isFirebaseConfigured) load();
   }, [load]);
 
-  const title = state.status === 'ready' ? state.site.websiteTitle : 'Loading greeting…';
+  const title = state.status === 'ready' ? state.site.websiteTitle : state.status === 'deleted' ? 'This website was deleted' : 'Loading greeting…';
   usePageTitle(title, { suffix: false, noindex: true });
 
   if (!isFirebaseConfigured) return <SetupNotice compact />;
@@ -53,6 +54,7 @@ export default function Published() {
         <span className="text-3xl text-[#f6d98a]" style={{ animation: 'drift 2s ease-in-out infinite' }}>✦</span>
       </div>
     );
+  if (state.status === 'deleted') return <DeletedSite themeId={state.themeId} />;
   if (state.status === 'unavailable') return <Unavailable />;
   if (state.status === 'error')
     return (
