@@ -1,8 +1,12 @@
-import { deleteObject, getDownloadURL, listAll, ref, uploadBytes } from 'firebase/storage';
-import { storage } from './firebase';
+import { deleteObject, listAll, ref } from 'firebase/storage';
+import { auth, storage } from './firebase';
 
 const MAX_INPUT_BYTES = 12 * 1024 * 1024;
 const MAX_SIDE = 1600;
+/** Must stay in step with MAX_IMAGE_BYTES in api/upload-image.ts. */
+const MAX_UPLOAD_BYTES = 4_000_000;
+const UPLOAD_ENDPOINT = '/api/upload-image';
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 /** Resizes + compresses an image in the browser so uploads stay small and fast on mobile networks. */
 async function compress(file: File): Promise<Blob> {
@@ -25,14 +29,64 @@ async function compress(file: File): Promise<Blob> {
   return blob;
 }
 
-export async function uploadProjectImage(ownerId: string, projectId: string, file: File): Promise<string> {
+/** Firebase ID token proving the user is signed in. The server checks it before talking to ImgBB. */
+async function getIdToken(): Promise<string> {
+  const user = auth?.currentUser;
+  if (!user) throw new Error('Please sign in again to upload images.');
+  try {
+    return await user.getIdToken();
+  } catch {
+    throw new Error('Your session could not be verified. Please sign in again.');
+  }
+}
+
+function messageForStatus(status: number): string {
+  if (status === 401 || status === 403) return 'Please sign in again to upload images.';
+  if (status === 413) return 'That image is too large. Please choose a smaller one.';
+  if (status === 404) return 'Image uploading is not available right now. Please try again later.';
+  if (status === 429) return 'Too many uploads - please wait a moment and try again.';
+  if (status >= 500) return 'The upload failed on the server. Please try again.';
+  return `Upload failed (error ${status}). Please try again.`;
+}
+
+/**
+ * Uploads an image via our secure backend (/api/upload-image), which stores it on ImgBB,
+ * and resolves with the direct image URL. The URL is what gets saved in the project.
+ * (ownerId / projectId are kept so existing callers keep working.)
+ */
+export async function uploadProjectImage(_ownerId: string, _projectId: string, file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Please choose an image file (JPG, PNG, WebP).');
   if (file.size > MAX_INPUT_BYTES) throw new Error('That image is larger than 12 MB. Please pick a smaller one.');
   const blob = await compress(file);
-  const name = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-  const r = ref(storage, `users/${ownerId}/projects/${projectId}/${name}`);
-  await uploadBytes(r, blob, { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000' });
-  return getDownloadURL(r);
+  if (blob.size > MAX_UPLOAD_BYTES) throw new Error('That image is still too large after resizing. Please choose a smaller one.');
+  const token = await getIdToken();
+
+  const body = new FormData();
+  body.append('image', blob, 'greeting.jpg');
+
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), UPLOAD_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(UPLOAD_ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body, signal: ctrl.signal });
+  } catch (e) {
+    if ((e as { name?: string })?.name === 'AbortError') throw new Error('The upload timed out. Check your connection or try a smaller image.');
+    throw new Error('Network problem - please check your connection and try again.');
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  let data: { url?: unknown; error?: unknown } | null = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (!res.ok) throw new Error(typeof data?.error === 'string' && data.error ? data.error : messageForStatus(res.status));
+
+  const url = typeof data?.url === 'string' ? data.url : '';
+  if (!/^https:\/\//i.test(url)) throw new Error('Image uploading is not available right now. Please try again later.');
+  return url;
 }
 
 async function deleteFolder(path: string) {
