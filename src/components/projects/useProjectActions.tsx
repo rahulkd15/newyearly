@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ConfirmDialog, Modal } from '@/components/ui/overlays';
 import SharePanel from '@/components/share/SharePanel';
 import { useToast } from '@/context/ToastContext';
@@ -12,6 +12,7 @@ import type { Project } from '@/types';
 export function useProjectActions() {
   const toast = useToast();
   const navigate = useNavigate();
+  const loc = useLocation();
   const [toDelete, setToDelete] = useState<Project | null>(null);
   const [toUnpublish, setToUnpublish] = useState<Project | null>(null);
   const [qrFor, setQrFor] = useState<Project | null>(null);
@@ -48,7 +49,7 @@ export function useProjectActions() {
         message={
           <>
             <b className="text-ink">“{toDelete?.projectName}”</b> and all of its content will be permanently deleted.
-            {toDelete?.status === 'published' && ' Its public link and QR code will stop working immediately.'} This can’t be undone.
+            {toDelete?.status === 'published' && ' Its public link and QR code will stop working immediately, and anyone who opens the link will see a “this website was deleted” page.'} This can’t be undone.
           </>
         }
         onClose={() => setToDelete(null)}
@@ -58,6 +59,7 @@ export function useProjectActions() {
             await deleteProject(toDelete);
             toast.success('Project deleted');
             setToDelete(null);
+            if (loc.pathname.startsWith('/share/')) navigate('/projects', { replace: true });
           } catch (e) {
             toast.error(friendlyError(e));
           }
