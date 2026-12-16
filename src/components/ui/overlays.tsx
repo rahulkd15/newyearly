@@ -122,7 +122,7 @@ export interface MenuItem {
   hidden?: boolean;
 }
 
-/** Small click-outside popover. `trigger` receives toggle props. */
+/** Small click-outside popover. `trigger` receives toggle props. Opens downwards, or upwards when there is no room below. */
 export function Popover({
   trigger,
   children,
@@ -135,6 +135,7 @@ export function Popover({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -151,19 +152,31 @@ export function Popover({
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
+
+  const toggle = () => {
+    if (!open && ref.current) {
+      const r = ref.current.getBoundingClientRect();
+      const below = window.innerHeight - r.bottom;
+      setUp(below < 280 && r.top > below); // not enough room under the button: open above it instead
+    }
+    setOpen((o) => !o);
+  };
+
+  const shift = up ? 8 : -8;
   return (
-    <div ref={ref} className="relative">
-      {trigger({ open, toggle: () => setOpen((o) => !o) })}
+    <div ref={ref} className={cn('relative', open && 'z-40')}>
+      {trigger({ open, toggle })}
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.96 }}
+            initial={{ opacity: 0, y: shift, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: align === 'right' ? 'top right' : 'top left' }}
+            exit={{ opacity: 0, y: shift / 2, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: `${up ? 'bottom' : 'top'} ${align === 'right' ? 'right' : 'left'}` }}
             className={cn(
-              'absolute z-50 mt-2 min-w-52 rounded-2xl border border-line bg-white p-1.5 shadow-[0_18px_50px_-14px_rgba(28,26,36,0.3)]',
+              'absolute z-50 min-w-52 rounded-2xl border border-line bg-white p-1.5 shadow-[0_18px_50px_-14px_rgba(28,26,36,0.3)]',
+              up ? 'bottom-full mb-2' : 'mt-2',
               align === 'right' ? 'right-0' : 'left-0',
               className,
             )}
@@ -181,10 +194,13 @@ export function MenuList({ items, close }: { items: MenuItem[]; close: () => voi
     <div role="menu">
       {items
         .filter((i) => !i.hidden)
-        .map((i) => (
-          <button
+        .map((i, idx) => (
+          <motion.button
             key={i.label}
             role="menuitem"
+            initial={{ opacity: 0, x: -6 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2, delay: 0.04 + idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => {
               close();
               i.onClick();
@@ -196,7 +212,7 @@ export function MenuList({ items, close }: { items: MenuItem[]; close: () => voi
           >
             {i.icon}
             {i.label}
-          </button>
+          </motion.button>
         ))}
     </div>
   );
