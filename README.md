@@ -4,7 +4,7 @@
 
 NEWYEARLY is a no-code builder for multi-page New Year 2027 greeting websites. Sign in with Google, pick one of ten themes, personalise every page in a live visual editor, publish, and share a unique link or QR code. **Recipients never need to log in.**
 
-Stack: React 19 + Vite + TypeScript · Tailwind CSS 4 · React Router · Framer Motion · Lucide · Firebase (Auth, Firestore, Storage, Hosting) · `qrcode`.
+Stack: React 19 + Vite + TypeScript · Tailwind CSS 4 · React Router · Framer Motion · Lucide · Firebase (Auth, Firestore, Hosting) · ImgBB image hosting via a Vercel serverless function · `qrcode`.
 
 ---
 
@@ -24,7 +24,7 @@ src/
 │  ├─ firebase.ts              Firebase init (env-driven), App Check, offline cache
 │  ├─ projects.ts              Firestore CRUD, publish / unpublish (transactions)
 │  ├─ users.ts                 Profile documents
-│  ├─ upload.ts                Image compression + Firebase Storage upload
+│  ├─ upload.ts                Image compression + upload through /api/upload-image (ImgBB)
 │  ├─ validation.ts            Sanitisers, schema validation, slugs, publish checks
 │  ├─ share.ts                 Share URL, QR PNG, clipboard, date helpers
 │  └─ music.ts                 Original synthesised music (Web Audio)
@@ -74,7 +74,7 @@ published/{slug}     { slug, projectId, ownerId, websiteTitle, recipientName, se
                        themeId, pages[], designSettings{}, publishedAt, updatedAt }             // public GET by slug
 ```
 
-**Why a separate `published` collection?** Drafts and private management data live in `projects` and are owner-only. Publishing writes a *snapshot* to `published/{slug}`, which anyone can `get` (but never `list`). Because the slug is the document ID it is unique by construction (checked inside a transaction), and **unpublishing simply deletes that document** — public access stops instantly. No profile data (email, photo) is ever copied into it.
+**Why a separate `published` collection?** Drafts and private management data live in `projects` and are owner-only. Publishing writes a *snapshot* to `published/{slug}`, which anyone can `get` (but never `list`). Because the slug is the document ID it is unique by construction (checked inside a transaction), and **unpublishing simply deletes that document** - public access stops instantly. No profile data (email, photo) is ever copied into it.
 
 Page `content` is plain text + validated image URLs. No HTML/JS is stored or rendered; every document is sanitised on write *and* on read (`src/lib/validation.ts`).
 
@@ -85,7 +85,7 @@ Text supports `{{recipient}}`, `{{sender}}` and `{{year}}` placeholders, so rena
 1. Create a project at <https://console.firebase.google.com>.
 2. **Authentication → Sign-in method →** enable **Google**. Under *Settings → Authorized domains* add your production domain (and `localhost` for dev).
 3. **Firestore Database →** create a database (production mode).
-4. **Storage →** enable (optional; only needed for photo uploads — pasting image links works without it. Storage requires the Blaze plan on new projects).
+4. **Storage →** not needed. Photo uploads go through ImgBB (see *Image uploads* below), so Firebase Storage can stay disabled.
 5. **Project settings → General → Your apps →** add a **Web app** and copy the config.
 6. *(Optional)* **App Check →** register the web app with reCAPTCHA v3 and put the site key in `VITE_FIREBASE_APPCHECK_SITE_KEY`. Enforce it for Firestore/Storage once verified.
 
@@ -97,12 +97,23 @@ cp .env.example .env
 
 | Variable | Description |
 |---|---|
-| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | From the Firebase web-app config. These are public identifiers, not secrets — security comes from the rules below. |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | From the Firebase web-app config. These are public identifiers, not secrets - security comes from the rules below. |
 | `VITE_FIREBASE_APPCHECK_SITE_KEY` | Optional App Check (reCAPTCHA v3) site key. |
 | `VITE_SUPPORT_EMAIL` | Optional contact address shown on Help/Contact. |
 | `VITE_ROUTER_MODE` | `browser` (default) or `hash` for hosts without SPA rewrites. |
 
 Without these values the app shows a clear "Connect Firebase" screen; nothing is mocked.
+
+### Image uploads (ImgBB + Vercel function)
+
+Photos are sent from the editor to `api/upload-image.ts` (a Vercel serverless function), which checks the user is signed in, validates the image and uploads it to ImgBB. Only the returned direct image URL is saved in Firestore.
+
+| Variable (set in **Vercel → Project → Settings → Environment Variables**) | Description |
+|---|---|
+| `IMGBB_API_KEY` | **Secret.** Your ImgBB API key. Server-side only: never put it in `.env`, the source code or GitHub. Redeploy after adding it. |
+| `FIREBASE_PROJECT_ID` | Optional. Only needed if your Firebase project id is not `new-yearly`. |
+
+ImgBB-hosted images are reachable by anyone who has the link; they are not private. The function needs Vercel (or `vercel dev` locally); plain `vite dev` has no `/api` route, so uploads only work on a Vercel deployment.
 
 ### Security rules
 
