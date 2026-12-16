@@ -15,7 +15,7 @@ const CONTENT: Record<Kind, { title: string; updated?: string; sections: { h: st
       { h: 'What visitors see', p: 'Published greeting websites show only the content you chose to publish (names you typed, messages, photos). They never include your Google email, profile or account details, and visitors do not need an account.' },
       { h: 'How we use data', p: 'We use your data only to run the service: sign you in, save your projects, and serve your published websites to people you share the link with. We do not sell personal data and we do not run third-party advertising.' },
       { h: 'Access & security', p: 'Drafts are private to your account. Published pages are reachable only by their unique link. Access is enforced by Firebase security rules, not just the interface.' },
-      { h: 'Your control', p: 'You can unpublish any website at any time, which disables public access immediately, delete individual projects, or delete your whole account from Account Settings. Account deletion removes your profile, projects, published pages and uploaded images.' },
+      { h: 'Your control', p: 'You can unpublish any website at any time, which disables public access immediately, delete individual projects, or delete your whole account from Account Settings. Account deletion removes your profile, projects and published pages. Photos you upload are stored by a third-party image host (ImgBB), are reachable by anyone who has their direct link, and are not removed when you delete your account.' },
       { h: 'Music & cookies', p: 'Greeting music is generated in your browser and never autoplays. We use only the cookies and local storage required by Firebase Authentication to keep you signed in.' },
     ],
   },
