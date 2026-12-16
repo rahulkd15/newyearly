@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, FolderOpen, LayoutDashboard, LayoutTemplate, LifeBuoy, LogOut, Menu, Plus, PlusCircle, Settings, X } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useProjects } from '@/context/ProjectsContext';
 import { useToast } from '@/context/ToastContext';
 import { Avatar, Logo, buttonClass } from '@/components/ui/primitives';
 import { Popover } from '@/components/ui/overlays';
+import { EASE, PageEnter } from '@/components/ui/motion';
 import { timeAgo } from '@/lib/share';
 import { cn } from '@/utils/cn';
 
@@ -31,6 +32,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { profile, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const pillId = useId(); // separate id for the desktop sidebar and the phone drawer
   return (
     <div className="flex h-full flex-col">
       <div className="px-6 pt-6 pb-8">
@@ -46,13 +48,18 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition',
-                isActive ? 'bg-indigo-50 text-indigo-700' : 'text-zinc-600 hover:bg-zinc-100 hover:text-ink',
+                'group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-200 active:scale-[0.98]',
+                isActive ? 'text-indigo-700' : 'text-zinc-600 hover:bg-zinc-100 hover:text-ink',
               )
             }
           >
-            <Icon size={18} strokeWidth={2} />
-            {label}
+            {({ isActive }) => (
+              <>
+                {isActive && <motion.span layoutId={`nav-pill-${pillId}`} className="absolute inset-0 rounded-xl bg-indigo-50" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                <Icon size={18} strokeWidth={2} className="relative" />
+                <span className="relative">{label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -138,8 +145,8 @@ export default function AppShell() {
       <AnimatePresence>
         {drawer && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div className="absolute inset-0 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)} />
-            <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'tween', duration: 0.22 }} className="absolute inset-y-0 left-0 w-72 bg-paper shadow-2xl">
+            <motion.div className="absolute inset-0 bg-ink/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={() => setDrawer(false)} />
+            <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'tween', duration: 0.3, ease: EASE }} className="absolute inset-y-0 left-0 w-72 bg-paper shadow-2xl">
               <button onClick={() => setDrawer(false)} className="absolute top-5 right-4 rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100" aria-label="Close menu">
                 <X size={18} />
               </button>
@@ -150,7 +157,7 @@ export default function AppShell() {
       </AnimatePresence>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+        <header className="sticky top-0 z-20 border-b border-line/80 bg-paper/95 [transform:translateZ(0)]">
           <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-3 px-4 sm:px-8">
             <button onClick={() => setDrawer(true)} className="rounded-xl border border-line bg-white p-2.5 text-zinc-600 shadow-sm lg:hidden" aria-label="Open menu">
               <Menu size={18} />
@@ -169,7 +176,9 @@ export default function AppShell() {
           </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-9">
-          <Outlet />
+          <PageEnter key={loc.pathname}>
+            <Outlet />
+          </PageEnter>
         </main>
       </div>
     </div>
