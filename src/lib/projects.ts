@@ -23,6 +23,7 @@ import {
   validateForPublish,
 } from './validation';
 import { buildDefaultPages, defaultDesignSettings, uid } from '@/data/defaults';
+import { getTheme } from '@/data/themes';
 import type { EditableProject, Project, PublishedSite, Relationship } from '@/types';
 
 export class ValidationError extends Error {
@@ -192,36 +193,73 @@ export async function unpublishProject(p: Project) {
   });
 }
 
-export async function deleteProject(p: Project) {
+/**
+ * Deletes a project for good.
+ * leaveNotice (default): the public link is NOT erased. Its content is wiped and replaced by a tiny
+ * "deleted" notice that only remembers the theme, so anyone opening the old link sees a themed
+ * "this website was deleted" page instead of a blank error. Nothing of the greeting itself is kept.
+ */
+export async function deleteProject(p: Project, opts: { leaveNotice?: boolean } = {}) {
+  const leaveNotice = opts.leaveNotice ?? true;
   const projRef = doc(db, 'projects', p.id);
   await runTransaction(db, async (tx) => {
     if (p.slug) {
       const pubRef = doc(db, 'published', p.slug);
       const existing = await tx.get(pubRef);
-      if (existing.exists()) tx.delete(pubRef);
+      if (leaveNotice) {
+        tx.set(pubRef, {
+          ...clean({
+            slug: p.slug,
+            projectId: p.id,
+            ownerId: p.ownerId,
+            websiteTitle: 'Deleted website',
+            recipientName: '',
+            senderName: '',
+            themeId: p.themeId,
+            pages: [{ id: 'deleted', type: 'welcome' }],
+            designSettings: {},
+            deleted: true,
+          }),
+          publishedAt: existing.exists() ? existing.data().publishedAt ?? serverTimestamp() : serverTimestamp(),
+          deletedAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } else if (existing.exists()) {
+        tx.delete(pubRef);
+      }
     }
     tx.delete(projRef);
   });
   void deleteProjectFiles(p.ownerId, p.id);
 }
 
-/** Public, login-free read of a published greeting. Returns null when it does not exist. */
-export async function getPublishedSite(slug: string): Promise<PublishedSite | null> {
-  if (!/^[a-z0-9-]{3,48}$/.test(slug)) return null;
+export type PublishedState = { kind: 'site'; site: PublishedSite } | { kind: 'deleted'; themeId: string } | { kind: 'missing' };
+
+/** Public, login-free read of a link: a live greeting, a deleted one (with its theme), or nothing. */
+export async function getPublishedState(slug: string): Promise<PublishedState> {
+  if (!/^[a-z0-9-]{3,48}$/.test(slug)) return { kind: 'missing' };
   try {
     const snap = await getDoc(doc(db, 'published', slug));
-    if (!snap.exists()) return null;
-    return parsePublished(slug, snap.data());
+    if (!snap.exists()) return { kind: 'missing' };
+    const data = snap.data();
+    if (data.deleted === true) return { kind: 'deleted', themeId: getTheme(String(data.themeId ?? '')).id };
+    return { kind: 'site', site: parsePublished(slug, data) };
   } catch (e) {
-    if ((e as { code?: string }).code === 'permission-denied') return null;
+    if ((e as { code?: string }).code === 'permission-denied') return { kind: 'missing' };
     throw e;
   }
+}
+
+/** Public, login-free read of a published greeting. Returns null when it does not exist (or was deleted). */
+export async function getPublishedSite(slug: string): Promise<PublishedSite | null> {
+  const state = await getPublishedState(slug);
+  return state.kind === 'site' ? state.site : null;
 }
 
 /** Used by account deletion: removes every project (and public snapshot) of a user. */
 export async function deleteAllProjects(ownerId: string) {
   const snap = await getDocs(query(collection(db, 'projects'), where('ownerId', '==', ownerId)));
   for (const d of snap.docs) {
-    await deleteProject(parseProject(d.id, d.data()));
+    await deleteProject(parseProject(d.id, d.data()), { leaveNotice: false });
   }
 }
