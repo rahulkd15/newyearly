@@ -7,6 +7,7 @@ import { useProjectActions } from '@/components/projects/useProjectActions';
 import { EmptyState, Input, Segmented, buttonClass } from '@/components/ui/primitives';
 import { NoProjects, ProjectSkeletons } from './Dashboard';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { Rise } from '@/components/ui/motion';
 
 type Filter = 'all' | 'draft' | 'published';
 type Sort = 'updated' | 'oldest' | 'name';
@@ -67,8 +68,10 @@ export default function Projects() {
         <>
           <p className="mb-4 text-sm text-zinc-500">{list.length} project{list.length === 1 ? '' : 's'}</p>
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {list.map((p) => (
-              <ProjectCard key={p.id} project={p} actions={actions} />
+            {list.map((p, i) => (
+              <Rise key={p.id} index={i} className="h-full">
+                <ProjectCard project={p} actions={actions} />
+              </Rise>
             ))}
             <Link to="/create" className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-zinc-300 text-zinc-500 transition hover:border-indigo-400 hover:bg-indigo-50/50 hover:text-indigo-600">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm"><Plus size={22} /></span>
