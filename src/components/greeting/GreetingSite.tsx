@@ -20,6 +20,8 @@ export interface GreetingSiteProps {
   className?: string;
   /** Show a public call-to-action on the last page of published greetings. */
   showCreateCta?: boolean;
+  /** Embedded demos (landing page): let a scroll that reaches the end of the phone screen continue on the page behind it. */
+  chainScroll?: boolean;
 }
 
 const FLOATS = [
@@ -81,7 +83,7 @@ function Typed({ text, enabled }: { text: string; enabled: boolean }) {
   );
 }
 
-export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, className, showCreateCta = false }: GreetingSiteProps) {
+export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, className, showCreateCta = false, chainScroll = false }: GreetingSiteProps) {
   const { designSettings: design, pages } = site;
   const reduceMotion = useReducedMotion();
   const { theme, colors, vars } = useMemo(() => resolveTheme(site.themeId, design), [site.themeId, design]);
@@ -203,6 +205,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
             ctx={ctx}
             site={site}
             glyph={theme.glyph}
+            chainScroll={chainScroll}
             animOn={anim.enabled}
             typing={anim.enabled && anim.typing && !editable}
             editable={editable}
@@ -357,12 +360,13 @@ interface SelProps {
 }
 
 function PageBody({
-  page, ctx, site, glyph, animOn, typing, editable, selectedField, onSelect, onAction,
+  page, ctx, site, glyph, chainScroll, animOn, typing, editable, selectedField, onSelect, onAction,
 }: {
   page: SitePage;
   ctx: { recipient: string; sender: string; year: string };
   site: SiteData;
   glyph: string;
+  chainScroll: boolean;
   animOn: boolean;
   typing: boolean;
   editable: boolean;
@@ -407,7 +411,7 @@ function PageBody({
   const buttonSel = sel('button');
 
   return (
-    <div className="h-full overflow-y-auto overscroll-contain">
+    <div className={cn('h-full overflow-y-auto', chainScroll ? 'overscroll-auto touch-pan-y' : 'overscroll-contain')}>
       <div
         className={cn(
           'mx-auto flex min-h-full w-full flex-col justify-center px-6 pt-16 pb-28',
