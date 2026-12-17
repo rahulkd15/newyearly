@@ -128,11 +128,17 @@ export function Popover({
   children,
   align = 'right',
   className,
+  wrapperClassName,
+  flip = true,
 }: {
   trigger: (p: { open: boolean; toggle: () => void }) => ReactNode;
   children: (close: () => void) => ReactNode;
   align?: 'left' | 'right';
   className?: string;
+  /** extra classes for the outer wrapper (e.g. `max-sm:static` to anchor the panel to a parent instead of the button) */
+  wrapperClassName?: string;
+  /** open upwards when there is no room below (default). Turn off for panels that always open downwards. */
+  flip?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [up, setUp] = useState(false);
@@ -157,14 +163,14 @@ export function Popover({
     if (!open && ref.current) {
       const r = ref.current.getBoundingClientRect();
       const below = window.innerHeight - r.bottom;
-      setUp(below < 280 && r.top > below); // not enough room under the button: open above it instead
+      setUp(flip && below < 280 && r.top > below); // not enough room under the button: open above it instead
     }
     setOpen((o) => !o);
   };
 
   const shift = up ? 8 : -8;
   return (
-    <div ref={ref} className={cn('relative', open && 'z-40')}>
+    <div ref={ref} className={cn('relative', open && 'z-40', wrapperClassName)}>
       {trigger({ open, toggle })}
       <AnimatePresence>
         {open && (
