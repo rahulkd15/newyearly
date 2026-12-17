@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowRight, Brush, Layers, Lock, Menu, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo, buttonClass } from '@/components/ui/primitives';
@@ -74,28 +74,23 @@ export default function Landing() {
             {menu ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
-        <AnimatePresence initial={false}>
-        {menu && (
-          <motion.div
-            key="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="overflow-hidden border-t border-line bg-paper px-5 md:hidden"
-          >
-            <div className="pb-5">
+        <div
+          aria-hidden={!menu}
+          className={cn(
+            'absolute inset-x-0 top-full origin-top border-b border-line bg-paper px-5 shadow-[0_24px_40px_-24px_rgba(28,26,36,0.35)] transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden',
+            menu ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0',
+          )}
+        >
+          <div className="pb-5">
             {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setMenu(false)} className="block border-b border-line/60 py-3 text-sm font-semibold text-zinc-700">{l.label}</a>
+              <a key={l.href} href={l.href} onClick={() => setMenu(false)} className="block border-b border-line/60 py-3 text-sm font-semibold text-zinc-700 transition-colors active:bg-zinc-100">{l.label}</a>
             ))}
             <div className="mt-4 flex gap-2">
               <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
               <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
             </div>
-            </div>
-          </motion.div>
-        )}
-        </AnimatePresence>
+          </div>
+        </div>
       </header>
 
       {/* -------------------------------------------------------------- hero */}
