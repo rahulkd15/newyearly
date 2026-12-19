@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Copy, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Check, Copy, GripVertical, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react';
 import { Button, Input, Segmented, SwitchRow, Textarea } from '@/components/ui/primitives';
 import { ConfirmDialog } from '@/components/ui/overlays';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
 import { useToast } from '@/context/ToastContext';
 import { FONT_OPTIONS, THEMES, resolveTheme } from '@/data/themes';
 import { PAGE_TYPE_META, createPage, uid } from '@/data/defaults';
-import { TRACKS } from '@/lib/music';
+import { TRACKS, music, useMusicState } from '@/lib/music';
 import { RELATIONSHIPS, type PageType, type SitePage, type TransitionKind } from '@/types';
 import { cn } from '@/utils/cn';
 import { ColorField, Label, Section, TextField } from './fields';
@@ -232,6 +232,16 @@ export function ThemePanel({ ctx }: { ctx: EditorCtx }) {
 export function SettingsPanel({ ctx }: { ctx: EditorCtx }) {
   const p = ctx.project;
   const a = p.designSettings.animations;
+  const nowPlaying = useMusicState();
+  const previewed = useRef(false);
+  useEffect(() => () => {
+    if (previewed.current) music.pause(); // leaving the panel stops a track the owner was auditioning
+  }, []);
+  const preview = (id: string) => {
+    previewed.current = true;
+    if (nowPlaying.playing && nowPlaying.trackId === id) music.pause();
+    else void music.play(id);
+  };
   const setAnim = (patch: Partial<typeof a>) => ctx.patchDesign((d) => ({ ...d, animations: { ...d.animations, ...patch } }));
   const transitions: { value: TransitionKind; label: string }[] = [
     { value: 'slide', label: 'Slide' },
@@ -261,22 +271,41 @@ export function SettingsPanel({ ctx }: { ctx: EditorCtx }) {
         </div>
       </Section>
 
-      <Section title="Background music" hint="Never autoplays - visitors press a Play button.">
-        <SwitchRow label="Add music" checked={p.designSettings.music.enabled} onChange={(v) => ctx.patchDesign((d) => ({ ...d, music: { ...d.music, enabled: v } }))} />
+      <Section title="Sound" hint="Nothing ever autoplays: visitors tap a sound button first.">
+        <SwitchRow label="Background music" checked={p.designSettings.music.enabled} onChange={(v) => ctx.patchDesign((d) => ({ ...d, music: { ...d.music, enabled: v } }))} />
         {p.designSettings.music.enabled && (
           <div className="space-y-2">
-            {TRACKS.map((t) => (
-              <button key={t.id} onClick={() => ctx.patchDesign((d) => ({ ...d, music: { ...d.music, track: t.id } }))} className={cn('flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition', p.designSettings.music.track === t.id ? 'border-indigo-500 bg-indigo-50' : 'border-line hover:border-zinc-300')}>
-                <span>
-                  <span className="block text-[13px] font-bold text-ink">{t.name}</span>
-                  <span className="block text-[11px] text-zinc-500">{t.mood}</span>
-                </span>
-                {p.designSettings.music.track === t.id && <Check size={16} className="text-indigo-600" />}
-              </button>
-            ))}
-            <p className="text-[11px] text-zinc-400">Original music generated in the browser - no licensing worries. Try it with the Play button in the preview.</p>
+            {TRACKS.map((t) => {
+              const selected = p.designSettings.music.track === t.id;
+              const playingThis = nowPlaying.playing && nowPlaying.trackId === t.id;
+              return (
+                <div key={t.id} className={cn('flex items-stretch overflow-hidden rounded-xl border transition-colors duration-200', selected ? 'border-indigo-500 bg-indigo-50' : 'border-line hover:border-zinc-300')}>
+                  <button onClick={() => ctx.patchDesign((d) => ({ ...d, music: { ...d.music, track: t.id } }))} className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3.5 py-2.5 text-left">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-ink">{t.name}</span>
+                      <span className="block truncate text-[11px] text-zinc-500">{t.mood}</span>
+                    </span>
+                    {selected && <Check size={16} className="shrink-0 text-indigo-600" />}
+                  </button>
+                  <button
+                    onClick={() => preview(t.id)}
+                    aria-label={playingThis ? `Stop previewing ${t.name}` : `Preview ${t.name}`}
+                    className={cn('flex w-12 shrink-0 items-center justify-center border-l transition-colors duration-200 active:scale-95', playingThis ? 'border-indigo-200 bg-indigo-600 text-white' : 'border-line/70 text-zinc-500 hover:bg-white hover:text-indigo-600')}
+                  >
+                    {playingThis ? <Pause size={16} /> : <Play size={16} />}
+                  </button>
+                </div>
+              );
+            })}
+            <p className="text-[11px] text-zinc-400">Original music made in the browser, so there are no licensing worries. Tap the play button on a track to hear it.</p>
           </div>
         )}
+        <SwitchRow
+          label="Sound effects"
+          hint="Firework bangs timed to each burst, confetti pops, soft page sounds and chimes."
+          checked={p.designSettings.music.sfx}
+          onChange={(v) => ctx.patchDesign((d) => ({ ...d, music: { ...d.music, sfx: v } }))}
+        />
       </Section>
 
       <Section title="Animations" hint="Turn everything off for the fastest loading on older phones.">
