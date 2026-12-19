@@ -41,7 +41,7 @@ export function defaultDesignSettings(themeId: string): DesignSettings {
       typing: t.effects.typing,
       transition: 'slide',
     },
-    music: { enabled: false, track: 'bells' },
+    music: { enabled: false, track: 'bells', sfx: true },
     nav: { prev: 'Previous', next: 'Next', showProgress: true },
   };
 }
