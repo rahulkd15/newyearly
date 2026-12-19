@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { sfx } from '@/lib/sfx';
 
 export interface EffectsProps {
   fireworks: boolean;
@@ -9,6 +10,8 @@ export interface EffectsProps {
   starColor: string;
   /** increment to trigger a confetti burst */
   burst: number;
+  /** play sound effects for rockets, bursts and confetti (they only make a sound once the visitor has tapped the sound button) */
+  sound?: boolean;
 }
 
 interface Piece {
@@ -34,6 +37,7 @@ export default function Effects(props: EffectsProps) {
     lastBurst.current = props.burst;
     const { w, h } = sizeRef.current;
     if (!w) return;
+    if (propsRef.current.sound) sfx.confetti();
     const colors = propsRef.current.colors;
     for (const side of [0, 1]) {
       for (let i = 0; i < 55; i++) {
@@ -153,7 +157,10 @@ export default function Effects(props: EffectsProps) {
         nextRocket -= dt;
         if (nextRocket <= 0 && rockets.length < 2) {
           nextRocket = rand(1.1, 2.3);
-          rockets.push({ x: rand(w * 0.15, w * 0.85), y: h, ty: rand(h * 0.12, h * 0.45), vy: -rand(h * 0.55, h * 0.8), color: p.colors[Math.floor(Math.random() * p.colors.length)] ?? '#fff' });
+          const rocket = { x: rand(w * 0.15, w * 0.85), y: h, ty: rand(h * 0.12, h * 0.45), vy: -rand(h * 0.55, h * 0.8), color: p.colors[Math.floor(Math.random() * p.colors.length)] ?? '#fff' };
+          rockets.push(rocket);
+          // whistle for exactly as long as the rocket will climb
+          if (p.sound) sfx.launch(rocket.x / w, (rocket.y - rocket.ty) / Math.abs(rocket.vy));
         }
       }
       ctx.globalAlpha = 1;
@@ -167,6 +174,8 @@ export default function Effects(props: EffectsProps) {
         ctx.lineTo(r.x, r.y + 14);
         ctx.stroke();
         if (r.y <= r.ty) {
+          // bang + crackle on the very frame the sparks appear
+          if (p.sound) sfx.burst(r.x / w, Math.min(1, 0.55 + (1 - r.ty / h) * 0.5), Math.min(1, r.ty / (h * 0.45)));
           const n = w < 500 ? 38 : 56;
           const palette = p.colors;
           for (let i = 0; i < n; i++) {
