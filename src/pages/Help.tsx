@@ -1,4 +1,3 @@
-
 import { MessageCircle } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { buttonClass } from '@/components/ui/primitives';
@@ -13,7 +12,7 @@ const ITEMS = [
   { q: 'How do I take my website offline?', a: 'In My Projects, open the ⋯ menu on the card and choose Unpublish. The link stops working immediately and your project stays safe in your account.' },
   { q: 'What do the {{recipient}} and {{sender}} tags mean?', a: 'They’re placeholders that automatically become the names saved in your project, so changing a name updates every page. You can insert them with the quick buttons under each text field.' },
   { q: 'Why can’t I upload a photo?', a: 'Tap Upload, choose a photo and wait for the “Uploaded” message. Make sure you are signed in and online, and try a JPG, PNG or WebP photo (up to 12 MB). If it still fails, wait a moment and try again.' },
-  { q: 'Will music play automatically?', a: 'No. Visitors always have to press Play first - browsers also require it.' },
+  { q: 'Will music or sound play automatically?', a: 'No. Visitors always tap the sound button first (browsers require it too). Music and sound effects are both optional and can be turned off in the editor under Settings, then Sound.' },
 ];
 
 export default function Help() {
