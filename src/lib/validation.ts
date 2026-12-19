@@ -1,3 +1,4 @@
+import { TRACK_IDS } from '@/lib/music';
 import type {
   DesignSettings,
   EditableProject,
@@ -158,7 +159,8 @@ export function sanitizeDesign(raw: unknown, themeId: string): DesignSettings {
       typing: bool(a.typing, base.animations.typing),
       transition: TRANSITIONS.includes(a.transition) ? a.transition : 'slide',
     },
-    music: { enabled: bool(m.enabled, false), track: ['bells', 'midnight', 'sparkle'].includes(m.track) ? m.track : 'bells' },
+    // sfx: greetings saved before sound effects existed keep behaving as they did (silent) until the owner turns them on
+    music: { enabled: bool(m.enabled, false), track: TRACK_IDS.includes(m.track) ? m.track : 'bells', sfx: bool(m.sfx, false) },
     nav: {
       prev: str(n.prev, 24, base.nav.prev) || base.nav.prev,
       next: str(n.next, 24, base.nav.next) || base.nav.next,
