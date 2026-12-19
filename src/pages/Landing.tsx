@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Brush, Layers, Lock, Menu, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2, X } from 'lucide-react';
+import { ArrowRight, Brush, Layers, Lock, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo, buttonClass } from '@/components/ui/primitives';
 import PhoneFrame from '@/components/ui/PhoneFrame';
@@ -22,14 +22,14 @@ const FAQ = [
   { q: 'Can I create more than one website?', a: 'Yes. Create a separate website for each person - every one gets its own unique link, QR code and theme.' },
   { q: 'Can I change my mind after publishing?', a: 'Absolutely. Edit and re-publish any time (the link stays the same), or unpublish to switch the greeting off immediately.' },
   { q: 'Is my greeting private?', a: 'Drafts are visible only to you. A published greeting can be opened only by people who have its long, unguessable link - it is not listed anywhere, and search engines are asked not to index it.' },
-  { q: 'Will music play automatically?', a: 'Never. If you add music, visitors see a clear Play button and choose for themselves.' },
+  { q: 'Will music or sound play automatically?', a: 'Never. Background music and sound effects only start after a visitor taps the sound button, so nobody is ever surprised.' },
 ];
 
 const FEATURES = [
   { icon: Layers, title: 'A real multi-page experience', text: 'Welcome, message, memories, wishes and a final surprise - with Next/Previous, progress and smooth transitions. Add, rename, reorder or remove pages.' },
   { icon: Palette, title: '10 distinct themes', text: 'Not colour swaps: each theme has its own typography, frames, card style and motion.' },
   { icon: Brush, title: 'Visual, no-code editor', text: 'Click any text in the live preview to change it. Backgrounds, colours, sizes and photos included.' },
-  { icon: Music2, title: 'Music & animation', text: 'Fireworks, confetti, floating stars, typing text and original background music - all optional.' },
+  { icon: Music2, title: 'Music & animation', text: 'Fireworks with matching bangs, confetti, floating stars, typing text and 8 original music tracks - all optional.' },
   { icon: QrCode, title: 'Link + QR code', text: 'Share a unique URL or download a ready-to-print QR code. Visitors need no login at all.' },
   { icon: Lock, title: 'Private by design', text: 'Drafts stay yours. Only published greetings are readable, and only by exact link. Unpublish to shut it off instantly.' },
 ];
@@ -41,6 +41,12 @@ export default function Landing() {
   const [menu, setMenu] = useState(false);
   const heroSite = useMemo(() => sampleSite(heroTheme, { pages: 5 }), [heroTheme]);
   const ctaTo = user && profile ? '/create' : '/login';
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   const links = [
     { href: '#features', label: 'Features' },
@@ -70,28 +76,51 @@ export default function Landing() {
               </>
             )}
           </div>
-          <button className="rounded-xl p-2 transition active:scale-90 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu" aria-expanded={menu}>
-            {menu ? <X size={22} /> : <Menu size={22} />}
+          <button className="rounded-xl p-2.5 transition duration-200 active:scale-90 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Toggle menu" aria-expanded={menu}>
+            <span className="relative block h-[18px] w-6">
+              <span className={cn('absolute left-0 block h-0.5 w-6 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', menu ? 'top-2 rotate-45' : 'top-0')} />
+              <span className={cn('absolute top-2 left-0 block h-0.5 rounded-full bg-current transition-all duration-200', menu ? 'w-0 opacity-0' : 'w-6 opacity-100')} />
+              <span className={cn('absolute left-0 block h-0.5 w-6 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]', menu ? 'top-2 -rotate-45' : 'top-4')} />
+            </span>
           </button>
         </div>
         <div
           aria-hidden={!menu}
           className={cn(
-            'absolute inset-x-0 top-full origin-top border-b border-line bg-paper px-5 shadow-[0_24px_40px_-24px_rgba(28,26,36,0.35)] transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden',
-            menu ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-2 opacity-0',
+            'absolute inset-x-0 top-full origin-top rounded-b-3xl border-b border-line bg-paper px-5 shadow-[0_28px_50px_-24px_rgba(28,26,36,0.4)] transition-[opacity,transform,visibility] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden',
+            menu ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-3 scale-[0.98] opacity-0',
           )}
         >
-          <div className="pb-5">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setMenu(false)} className="block border-b border-line/60 py-3 text-sm font-semibold text-zinc-700 transition-colors active:bg-zinc-100">{l.label}</a>
+          <div className="pb-6">
+            {links.map((l, i) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setMenu(false)}
+                style={{ transitionDelay: menu ? `${90 + i * 55}ms` : '0ms' }}
+                className={cn(
+                  'block border-b border-line/60 py-3.5 text-[15px] font-semibold text-zinc-700 transition-[opacity,transform,background-color] duration-300 ease-out active:bg-zinc-100',
+                  menu ? 'translate-x-0 opacity-100' : '-translate-x-4 opacity-0',
+                )}
+              >
+                {l.label}
+              </a>
             ))}
-            <div className="mt-4 flex gap-2">
+            <div
+              style={{ transitionDelay: menu ? `${90 + links.length * 55}ms` : '0ms' }}
+              className={cn('mt-5 flex gap-2 transition-[opacity,transform] duration-300 ease-out', menu ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}
+            >
               <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
               <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
             </div>
           </div>
         </div>
       </header>
+      <div
+        aria-hidden
+        onClick={() => setMenu(false)}
+        className={cn('fixed inset-x-0 top-[68px] bottom-0 z-30 bg-ink/30 transition-opacity duration-300 ease-out motion-reduce:transition-none md:hidden', menu ? 'opacity-100' : 'pointer-events-none opacity-0')}
+      />
 
       {/* -------------------------------------------------------------- hero */}
       <section className="relative overflow-hidden">
