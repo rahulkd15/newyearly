@@ -8,6 +8,7 @@ import { fillTokens } from '@/data/defaults';
 import { cn } from '@/utils/cn';
 import Effects from './Effects';
 import MusicControl from './MusicControl';
+import { sfx } from '@/lib/sfx';
 
 export interface GreetingSiteProps {
   site: SiteData;
@@ -121,10 +122,11 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
     (i: number) => {
       const t = Math.min(Math.max(i, 0), last);
       if (t === index) return;
+      if (design.music.sfx) sfx.pageTurn(t > index ? 1 : -1);
       if (!controlled) setInternal(t);
       onPageChange?.(t);
     },
-    [controlled, index, last, onPageChange],
+    [controlled, index, last, onPageChange, design.music.sfx],
   );
 
   // confetti
@@ -186,6 +188,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
         colors={theme.particleColors}
         starColor={colors.accent}
         burst={burst}
+        sound={design.music.sfx}
       />
 
       {/* page content */}
@@ -319,7 +322,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
         </div>
       </div>
 
-      {design.music.enabled && <MusicControl track={design.music.track} />}
+      {(design.music.enabled || design.music.sfx) && <MusicControl track={design.music.track} withMusic={design.music.enabled} />}
     </div>
   );
 }
