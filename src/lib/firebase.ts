@@ -1,5 +1,13 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
+  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  type Auth,
+} from 'firebase/auth';
 import {
   getFirestore,
   initializeFirestore,
@@ -46,7 +54,23 @@ function createDb(): Firestore {
   }
 }
 
-export const auth: Auth = app ? getAuth(app) : (null as unknown as Auth);
+/**
+ * Sign-in is remembered until the user presses Logout. The session is saved in the most durable storage the
+ * browser offers (IndexedDB, then localStorage, and only as a last resort the current tab).
+ */
+function createAuth(): Auth {
+  if (!app) return null as unknown as Auth;
+  try {
+    return initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    return getAuth(app); // already initialised (hot reload)
+  }
+}
+
+export const auth: Auth = createAuth();
 export const db: Firestore = createDb();
 export const storage: FirebaseStorage = app ? getStorage(app) : (null as unknown as FirebaseStorage);
 
