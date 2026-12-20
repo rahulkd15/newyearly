@@ -26,15 +26,14 @@ src/
 │  ├─ users.ts                 Profile documents
 │  ├─ upload.ts                Image compression + upload through /api/upload-image (ImgBB)
 │  ├─ validation.ts            Sanitisers, schema validation, slugs, publish checks
-│  ├─ share.ts                 Share URL, QR PNG, clipboard, date helpers
-│  └─ music.ts                 Original synthesised music (Web Audio)
+│  └─ share.ts                 Share URL, QR PNG, clipboard, date helpers
 ├─ context/                    Auth, Toasts, real-time Projects listener
 ├─ hooks/                      usePageTitle, useEditableProject (debounced autosave)
 ├─ components/
 │  ├─ ui/                      Buttons, inputs, modal, popover, skeletons, phone frame…
 │  ├─ layout/AppShell.tsx      Sidebar + header + notifications
 │  ├─ routing/Guards.tsx       Protected layout + Firebase setup notice
-│  ├─ greeting/                GreetingSite renderer, Effects canvas, music control, thumbs
+│  ├─ greeting/                GreetingSite renderer, Effects canvas, thumbs
 │  ├─ editor/                  Panels, field editors, editor context types
 │  ├─ projects/ share/ templates/
 └─ pages/                      Landing, Login, Onboarding, Dashboard, Projects, Create,
@@ -54,7 +53,7 @@ firestore.rules  storage.rules  firebase.json  firestore.indexes.json  .env.exam
 | `/editor/:id` | owner | Visual editor (autosave) |
 | `/preview/:id` | owner | Full preview + Save Draft / Publish |
 | `/share/:id` | owner | Link, QR code, unpublish |
-| `/w/:slug` | **public – no login** | The published greeting website |
+| `/w/:slug` | **public - no login** | The published greeting website |
 | `/demo/:themeId` | public | Template demo with sample content |
 | `/privacy`, `/terms`, `/contact` | public | Legal |
 
@@ -119,10 +118,10 @@ ImgBB-hosted images are reachable by anyone who has the link; they are not priva
 
 `firestore.rules` and `storage.rules` are in the repo root. Summary:
 
-* **users** – only the signed-in owner can read/write their document.
-* **projects** – only the owner can read, create (with their own `ownerId`), update (cannot change `ownerId`) or delete. Drafts are never public.
-* **published** – anyone can `get` by exact slug; `list` is denied; only the owner can create/update/delete. Creation also verifies the referenced project belongs to the caller.
-* **Storage** – owners write images (< 3 MB, `image/*`) under `users/{uid}/projects/…`; reads are public so published pages can show them.
+* **users** - only the signed-in owner can read/write their document.
+* **projects** - only the owner can read, create (with their own `ownerId`), update (cannot change `ownerId`) or delete. Drafts are never public.
+* **published** - anyone can `get` by exact slug; `list` is denied; only the owner can create/update/delete. Creation also verifies the referenced project belongs to the caller.
+* **Storage** - owners write images (< 3 MB, `image/*`) under `users/{uid}/projects/…`; reads are public so published pages can show them.
 
 Deploy them with:
 
@@ -155,11 +154,10 @@ firebase deploy
 
 ## 7. Feature notes
 
-* **Wizard**: Step 1 info (incl. page count) → Step 2 theme (preview with real names) → editor (content, pages, design, theme, music/animation settings) → Preview & Publish.
+* **Wizard**: Step 1 info (incl. page count) → Step 2 theme (preview with real names) → editor (content, pages, design, theme, animation settings) → Preview & Publish.
 * **Editor**: left rail (Pages · Content · Design · Theme · Settings), live preview in the centre, "selected element" panel on the right (click any text/button/photo in the preview). On phones the editor switches to an Edit / Live preview layout with a bottom sheet for element settings.
 * **Autosave**: 1.2 s debounce, status indicator, flush on leave, `beforeunload` warning, Firestore offline cache.
 * **Publishing**: validates required content → transaction writes `published/{slug}` + marks the project published → QR + share page. Re-publishing keeps the same link. Unpublishing deletes the public snapshot.
-* **Music**: original music synthesised with the Web Audio API (no audio files → no licensing issues). It never autoplays; visitors press Play, and can mute.
 * **Animations**: fireworks, falling theme glyphs, floating stars, confetti, typing headline; a master switch disables all of them, and `prefers-reduced-motion` is respected on published sites.
 * **Analytics**: not implemented, so *Total Website Views* is intentionally not shown (no fake numbers).
 * **Account deletion**: Google re-authentication → deletes all projects + public snapshots + uploaded images + profile → deletes the Auth user.
