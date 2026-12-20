@@ -61,8 +61,6 @@ export interface DesignSettings {
     typing: boolean;
     transition: TransitionKind;
   };
-  /** enabled = background music; sfx = sound effects (fireworks bangs, confetti pops, page whoosh). Both only play after the visitor taps the sound button. */
-  music: { enabled: boolean; track: string; sfx: boolean };
   nav: { prev: string; next: string; showProgress: boolean };
 }
 
