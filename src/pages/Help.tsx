@@ -3,6 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { buttonClass } from '@/components/ui/primitives';
 import { Accordion } from '@/components/ui/motion';
+import MeetTheCreator from '@/components/ui/MeetTheCreator';
 
 const SUPPORT_WHATSAPP = '917004420612';
 
@@ -21,6 +22,7 @@ export default function Help() {
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <Accordion items={ITEMS} className="h-fit" />
 
+      <div className="h-fit space-y-4">
       <aside className="h-fit rounded-3xl border border-line bg-white p-6">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-50 text-green-600">
           <MessageCircle size={20} />
@@ -45,6 +47,9 @@ export default function Help() {
           WhatsApp Support
         </p>
       </aside>
+
+      <MeetTheCreator variant="card" />
+      </div>
     </div>
   );
 }
