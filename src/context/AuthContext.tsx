@@ -2,8 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import {
   GoogleAuthProvider,
-  browserLocalPersistence,
-  setPersistence,
   deleteUser,
   onAuthStateChanged,
   reauthenticateWithPopup,
@@ -53,6 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfileStatus('idle');
       } else {
         setProfileStatus('loading');
+        // Ask the browser to keep this site's saved data (including the sign-in) even when the phone is low on storage.
+        void navigator.storage?.persist?.().catch(() => undefined);
       }
       setAuthReady(true);
     });
@@ -82,7 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const provider = new GoogleAuthProvider();
 
   try {
-    await setPersistence(auth, browserLocalPersistence);
     await signInWithPopup(auth, provider);
   } catch (e) {
     if ((e as { code?: string }).code === 'auth/popup-blocked') {
