@@ -1,4 +1,3 @@
-import { TRACK_IDS } from '@/lib/music';
 import type {
   DesignSettings,
   EditableProject,
@@ -144,7 +143,6 @@ export function sanitizeDesign(raw: unknown, themeId: string): DesignSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, any>;
   const c = r.colors ?? {};
   const a = r.animations ?? {};
-  const m = r.music ?? {};
   const n = r.nav ?? {};
   return {
     colors: { primary: color(c.primary), accent: color(c.accent), background: color(c.background), text: color(c.text) },
@@ -159,8 +157,6 @@ export function sanitizeDesign(raw: unknown, themeId: string): DesignSettings {
       typing: bool(a.typing, base.animations.typing),
       transition: TRANSITIONS.includes(a.transition) ? a.transition : 'slide',
     },
-    // sfx: greetings saved before sound effects existed keep behaving as they did (silent) until the owner turns them on
-    music: { enabled: bool(m.enabled, false), track: TRACK_IDS.includes(m.track) ? m.track : 'bells', sfx: bool(m.sfx, false) },
     nav: {
       prev: str(n.prev, 24, base.nav.prev) || base.nav.prev,
       next: str(n.next, 24, base.nav.next) || base.nav.next,
