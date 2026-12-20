@@ -14,7 +14,7 @@ import { PageEnter } from '@/components/ui/motion';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { cn } from '@/utils/cn';
 
-const STEPS = ['Project info', 'Theme', 'Content', 'Pages', 'Music & motion', 'Preview & publish'];
+const STEPS = ['Project info', 'Theme', 'Content', 'Pages', 'Animations', 'Preview & publish'];
 
 interface Form {
   projectName: string;
