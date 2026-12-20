@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Brush, Layers, Lock, Music2, Palette, QrCode, Smartphone, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowRight, Brush, Layers, Lock, PartyPopper, Palette, QrCode, Smartphone, Sparkles, Wand2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo, buttonClass } from '@/components/ui/primitives';
 import PhoneFrame from '@/components/ui/PhoneFrame';
@@ -22,25 +22,25 @@ const FAQ = [
   { q: 'Can I create more than one website?', a: 'Yes. Create a separate website for each person - every one gets its own unique link, QR code and theme.' },
   { q: 'Can I change my mind after publishing?', a: 'Absolutely. Edit and re-publish any time (the link stays the same), or unpublish to switch the greeting off immediately.' },
   { q: 'Is my greeting private?', a: 'Drafts are visible only to you. A published greeting can be opened only by people who have its long, unguessable link - it is not listed anywhere, and search engines are asked not to index it.' },
-  { q: 'Will music or sound play automatically?', a: 'Never. Background music and sound effects only start after a visitor taps the sound button, so nobody is ever surprised.' },
 ];
 
 const FEATURES = [
   { icon: Layers, title: 'A real multi-page experience', text: 'Welcome, message, memories, wishes and a final surprise - with Next/Previous, progress and smooth transitions. Add, rename, reorder or remove pages.' },
   { icon: Palette, title: '10 distinct themes', text: 'Not colour swaps: each theme has its own typography, frames, card style and motion.' },
   { icon: Brush, title: 'Visual, no-code editor', text: 'Click any text in the live preview to change it. Backgrounds, colours, sizes and photos included.' },
-  { icon: Music2, title: 'Music & animation', text: 'Fireworks with matching bangs, confetti, floating stars, typing text and 8 original music tracks - all optional.' },
+  { icon: PartyPopper, title: 'Animations', text: 'Fireworks, confetti, floating stars and typing text - all optional.' },
   { icon: QrCode, title: 'Link + QR code', text: 'Share a unique URL or download a ready-to-print QR code. Visitors need no login at all.' },
   { icon: Lock, title: 'Private by design', text: 'Drafts stay yours. Only published greetings are readable, and only by exact link. Unpublish to shut it off instantly.' },
 ];
 
 export default function Landing() {
   usePageTitle('NEWYEARLY - Make New Year wishes more personal', { suffix: false });
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const [heroTheme, setHeroTheme] = useState(HERO_THEMES[0]);
   const [menu, setMenu] = useState(false);
   const heroSite = useMemo(() => sampleSite(heroTheme, { pages: 5 }), [heroTheme]);
-  const ctaTo = user && profile ? '/create' : '/login';
+  // Signed-in visitors go straight to their dashboard; everyone else goes to sign-in (which returns here after login).
+  const ctaTo = user ? '/dashboard' : '/login';
   useEffect(() => {
     if (!menu) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
@@ -67,7 +67,7 @@ export default function Landing() {
             ))}
           </nav>
           <div className="hidden items-center gap-2 md:flex">
-            {user && profile ? (
+            {user ? (
               <Link to="/dashboard" className={buttonClass('primary', 'sm')}>Open dashboard</Link>
             ) : (
               <>
@@ -110,8 +110,14 @@ export default function Landing() {
               style={{ transitionDelay: menu ? `${90 + links.length * 55}ms` : '0ms' }}
               className={cn('mt-5 flex gap-2 transition-[opacity,transform] duration-300 ease-out', menu ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}
             >
-              <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
-              <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
+              {user ? (
+                <Link to="/dashboard" className={buttonClass('primary', 'md', 'flex-1')}>Open dashboard</Link>
+              ) : (
+                <>
+                  <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
+                  <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -181,7 +187,7 @@ export default function Landing() {
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
               { n: '01', t: 'Choose a template', d: 'Browse ten distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
-              { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos, music and animations.' },
+              { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos and animations.' },
               { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere - it just opens.' },
             ].map((s, i) => (
               <Reveal key={s.n} delay={i * 0.09} className="h-full">
