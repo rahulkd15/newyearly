@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// NEWYEARLY — Firestore security rules
+// NEWYEARLY - Firestore security rules
 //
 // users/{uid}        → private; only the signed-in owner can read/write.
 // projects/{id}      → private working copy (drafts + editing data); owner only.
