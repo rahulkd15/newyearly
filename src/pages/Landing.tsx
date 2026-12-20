@@ -5,6 +5,7 @@ import { ArrowRight, Brush, Layers, Lock, PartyPopper, Palette, QrCode, Smartpho
 import { useAuth } from '@/context/AuthContext';
 import { Logo, buttonClass } from '@/components/ui/primitives';
 import PhoneFrame from '@/components/ui/PhoneFrame';
+import MeetTheCreator from '@/components/ui/MeetTheCreator';
 import { Accordion, EASE, Reveal } from '@/components/ui/motion';
 import GreetingSite from '@/components/greeting/GreetingSite';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
@@ -270,6 +271,9 @@ export default function Landing() {
           </Reveal>
         </div>
       </section>
+
+      {/* ------------------------------------------------------ meet the creator */}
+      <MeetTheCreator variant="section" />
 
       {/* ---------------------------------------------------------------- CTA */}
       <section className="px-5 pb-20">
