@@ -47,7 +47,7 @@ export default function Projects() {
         <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 rounded-xl border border-line bg-white px-3.5 text-sm font-medium text-ink shadow-sm focus:ring-4 focus:ring-indigo-100 focus:outline-none" aria-label="Sort projects">
           <option value="updated">Recently updated</option>
           <option value="oldest">Least recently updated</option>
-          <option value="name">Name (A–Z)</option>
+          <option value="name">Name (A-Z)</option>
         </select>
       </div>
 
