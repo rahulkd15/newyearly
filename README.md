@@ -2,7 +2,7 @@
 
 **Create Something Special. Share Something Beautiful.**
 
-NEWYEARLY is a no-code builder for multi-page New Year 2027 greeting websites. Sign in with Google, pick one of ten themes, personalise every page in a live visual editor, publish, and share a unique link or QR code. **Recipients never need to log in.**
+NEWYEARLY is a no-code builder for multi-page New Year 2027 greeting websites. Sign in with Google, pick one of twenty themes, personalise every page in a live visual editor, publish, and share a unique link or QR code. **Recipients never need to log in.**
 
 Stack: React 19 + Vite + TypeScript · Tailwind CSS 4 · React Router · Framer Motion · Lucide · Firebase (Auth, Firestore, Hosting) · ImgBB image hosting via a Vercel serverless function · `qrcode`.
 
@@ -17,7 +17,7 @@ src/
 ├─ index.css                   Design tokens + greeting-site (.gs-*) styles
 ├─ types/                      Project / page / design-settings models
 ├─ data/
-│  ├─ themes.ts                10 themes, font options, theme → CSS variables
+│  ├─ themes.ts                20 themes (best first), font options, theme → CSS variables
 │  ├─ defaults.ts              Default pages, relationship-aware copy, {{tokens}}
 │  └─ sample.ts                Sample content for template demos (never saved)
 ├─ lib/
