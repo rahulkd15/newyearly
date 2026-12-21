@@ -14,8 +14,9 @@ import { sampleSite } from '@/data/sample';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { cn } from '@/utils/cn';
 
-const FEATURED = ['midnight-gold', 'romantic-hearts', 'fireworks-night', 'galaxy-dreams', 'family-memories', 'friendship-forever'];
-const HERO_THEMES = ['midnight-gold', 'romantic-hearts', 'galaxy-dreams', 'friendship-forever'];
+// The best themes come first in THEMES, so the home page always showcases them.
+const FEATURED = THEMES.slice(0, 6).map((t) => t.id);
+const HERO_THEMES = THEMES.slice(0, 4).map((t) => t.id);
 
 const FAQ = [
   { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer - no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
@@ -187,7 +188,7 @@ export default function Landing() {
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
-              { n: '01', t: 'Choose a template', d: 'Browse ten distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
+              { n: '01', t: 'Choose a template', d: 'Browse twenty distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
               { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos and animations.' },
               { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere - it just opens.' },
             ].map((s, i) => (
@@ -209,7 +210,7 @@ export default function Landing() {
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">Featured templates</p>
-              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Ten themes. Ten personalities.</h2>
+              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Twenty themes. Twenty personalities.</h2>
             </div>
             <Link to={ctaTo} className={buttonClass('secondary')}>Start with any theme <ArrowRight size={16} /></Link>
           </Reveal>
