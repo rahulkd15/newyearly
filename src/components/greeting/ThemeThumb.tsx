@@ -3,9 +3,6 @@ import { resolveTheme, getTheme } from '@/data/themes';
 import { defaultDesignSettings } from '@/data/defaults';
 import { cn } from '@/utils/cn';
 
-/** Themes whose buttons are sharp-cornered rather than pill-shaped. */
-const SQUARE_BUTTON = new Set(['luxury-black', 'midnight-gold', 'emerald-prestige', 'crimson-velvet', 'saffron-royale', 'champagne-toast', 'neon-cyber']);
-
 /**
  * A crisp miniature of a theme's welcome page. Rendered with real theme tokens
  * (colours, fonts, frames) so what you see is what the greeting will look like.
@@ -24,7 +21,7 @@ function ThemeThumb({
   const dots = [0.18, 0.72, 0.4, 0.86, 0.1, 0.58];
   return (
     <div
-      className={cn('gs-root relative aspect-[4/3] !h-auto overflow-hidden', className)}
+      className={cn('gs-root gs-thumb relative aspect-[4/3] !h-auto overflow-hidden', className)}
       style={vars}
       data-theme={theme.id}
       data-card={theme.card}
@@ -51,6 +48,7 @@ function ThemeThumb({
           2027
         </span>
         <span
+          className="gs-foil"
           style={{
             fontFamily: 'var(--gs-font-h)',
             fontWeight: 'var(--gs-h-weight)' as unknown as number,
@@ -76,7 +74,7 @@ function ThemeThumb({
             fontWeight: 600,
             fontSize: '2.8cqw',
             padding: '1.8cqw 5cqw',
-            borderRadius: SQUARE_BUTTON.has(theme.id) ? '0.3cqw' : theme.id === 'retro-synthwave' ? '1.4cqw' : '99cqw',
+            borderRadius: theme.id === 'luxury-black' || theme.id === 'midnight-gold' ? '0.3cqw' : '99cqw',
             border: theme.id === 'friendship-forever' ? '0.5cqw solid #1f1b3a' : 'none',
           }}
         >
