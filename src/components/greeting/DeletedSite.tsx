@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { defaultDesignSettings } from '@/data/defaults';
+import { createPage, defaultDesignSettings, emptyContent } from '@/data/defaults';
 import { resolveTheme } from '@/data/themes';
+import { hasSkin } from '@/themes';
+import type { SiteData } from '@/types';
+import GreetingSite from './GreetingSite';
 
 const FLOATS = [
   { l: 8, t: 14, s: 3.2, d: 0 },
@@ -18,6 +21,33 @@ const FLOATS = [
  * feels like that greeting. None of the greeting's content is kept; only the theme id is remembered.
  */
 export default function DeletedSite({ themeId }: { themeId: string }) {
+  return hasSkin(themeId) ? <DeletedPage themeId={themeId} /> : <DeletedClassic themeId={themeId} />;
+}
+
+const NOTICE = 'The person who made this greeting has deleted it, so it isn’t available anymore. If someone sent you this link, you can check with them.';
+
+/** Themes with their own layout show the notice as one of their normal pages (in their window, letter, ticket…). */
+function DeletedPage({ themeId }: { themeId: string }) {
+  const navigate = useNavigate();
+  const site = useMemo<SiteData>(
+    () => ({
+      websiteTitle: 'Website deleted',
+      recipientName: '',
+      senderName: '',
+      themeId,
+      pages: [{ ...createPage('custom'), content: { ...emptyContent(), subheading: 'Website deleted', heading: 'This website was deleted', body: NOTICE, buttonText: 'Visit NEWYEARLY' } }],
+      designSettings: defaultDesignSettings(themeId),
+    }),
+    [themeId],
+  );
+  return (
+    <div className="fixed inset-0 h-dvh w-full">
+      <GreetingSite site={site} onButton={() => navigate('/')} />
+    </div>
+  );
+}
+
+function DeletedClassic({ themeId }: { themeId: string }) {
   const { theme, vars } = useMemo(() => resolveTheme(themeId, defaultDesignSettings(themeId)), [themeId]);
   return (
     <div className="fixed inset-0 h-dvh w-full">
@@ -40,7 +70,7 @@ export default function DeletedSite({ themeId }: { themeId: string }) {
             </div>
             <div className="gs-card mt-2 w-full gs-rise" style={{ animationDelay: '330ms' }}>
               <p className="gs-body">
-                The person who made this greeting has deleted it, so it isn’t available anymore. If someone sent you this link, you can check with them.
+                {NOTICE}
               </p>
             </div>
             <Link to="/" className="gs-btn gs-rise" style={{ animationDelay: '450ms' }}>
