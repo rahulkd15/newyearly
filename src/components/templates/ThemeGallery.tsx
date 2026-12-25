@@ -1,11 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Eye, X } from 'lucide-react';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
 import GreetingSite from '@/components/greeting/GreetingSite';
 import PhoneFrame from '@/components/ui/PhoneFrame';
 import { Button } from '@/components/ui/primitives';
-import { THEMES, getTheme } from '@/data/themes';
+import { THEMES, THEME_KINDS, getTheme, type ThemeKind } from '@/data/themes';
 import { sampleSite } from '@/data/sample';
 import type { Relationship } from '@/types';
 import { cn } from '@/utils/cn';
@@ -16,6 +16,27 @@ export interface PreviewOpts {
   relationship?: Relationship;
   description?: string;
   pages?: number;
+}
+
+const KIND_COUNTS = THEME_KINDS.map((k) => ({ ...k, count: THEMES.filter((t) => t.kind === k.id).length }));
+
+/** Category chips. `first` is an extra choice in front of the categories (e.g. "All"). */
+export function ThemeFilter<F extends string>({ value, onChange, first }: { value: F | ThemeKind; onChange: (v: F | ThemeKind) => void; first: { id: F; label: string; count: number }[] }) {
+  return (
+    <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter themes by type">
+      {[...first, ...KIND_COUNTS].map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => onChange(o.id)}
+          aria-pressed={value === o.id}
+          className={cn('shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition duration-200 active:scale-95', value === o.id ? 'border-ink bg-ink text-white' : 'border-line bg-white text-zinc-600 hover:border-zinc-400 hover:text-ink')}
+        >
+          {o.label} <span className={cn('ml-1 text-xs font-medium', value === o.id ? 'text-white/65' : 'text-zinc-400')}>{o.count}</span>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function ThemeGallery({
@@ -31,9 +52,14 @@ export function ThemeGallery({
   recipient?: string;
   selectLabel?: string;
 }) {
+  const [kind, setKind] = useState<'all' | ThemeKind>('all');
   return (
+    <>
+    <div className="mb-6">
+      <ThemeFilter value={kind} onChange={setKind} first={[{ id: 'all', label: 'All', count: THEMES.length }]} />
+    </div>
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      {THEMES.map((t) => {
+      {THEMES.filter((t) => kind === 'all' || t.kind === kind).map((t) => {
         const selected = t.id === selectedId;
         return (
           <article key={t.id} className={cn('flex flex-col overflow-hidden rounded-3xl border bg-white transition', selected ? 'border-indigo-500 ring-4 ring-indigo-100' : 'border-line hover:shadow-[0_20px_40px_-24px_rgba(28,26,36,0.35)]')}>
@@ -62,6 +88,7 @@ export function ThemeGallery({
         );
       })}
     </div>
+    </>
   );
 }
 
