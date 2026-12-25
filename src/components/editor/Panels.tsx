@@ -4,7 +4,7 @@ import { Button, Input, Segmented, SwitchRow, Textarea } from '@/components/ui/p
 import { ConfirmDialog } from '@/components/ui/overlays';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
 import { useToast } from '@/context/ToastContext';
-import { FONT_OPTIONS, THEMES, resolveTheme } from '@/data/themes';
+import { FONT_OPTIONS, THEMES, getTheme, resolveTheme } from '@/data/themes';
 import { PAGE_TYPE_META, createPage, uid } from '@/data/defaults';
 import { RELATIONSHIPS, type PageType, type SitePage, type TransitionKind } from '@/types';
 import { cn } from '@/utils/cn';
@@ -198,22 +198,33 @@ export function ThemePanel({ ctx }: { ctx: EditorCtx }) {
   const toast = useToast();
   const choose = (id: string) => {
     if (id === ctx.project.themeId) return;
+    // Effects that were never touched follow the theme (no fireworks left over on a minimal page); own choices stay.
+    const design = ctx.project.designSettings;
+    const before = getTheme(ctx.project.themeId).effects;
+    const after = getTheme(id).effects;
+    const animations = { ...design.animations };
+    for (const k of Object.keys(after) as (keyof typeof after)[]) if (animations[k] === before[k]) animations[k] = after[k];
     ctx.patch({
       themeId: id,
-      designSettings: { ...ctx.project.designSettings, colors: { primary: '', accent: '', background: '', text: '' }, headingFont: '' },
+      designSettings: { ...design, animations, colors: { primary: '', accent: '', background: '', text: '' }, headingFont: '' },
     });
     toast.success('Theme changed - all your content is kept');
   };
   return (
     <div className="p-4">
       <p className="mb-4 text-xs leading-relaxed text-zinc-500">Switch themes any time. Your words, photos and pages never change - only the look. (Custom colours are reset to the new theme.)</p>
+      {!THEMES.some((t) => t.id === ctx.project.themeId) && (
+        <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-900">
+          This website still uses <b>{getTheme(ctx.project.themeId).name}</b>, which we no longer offer. It keeps working, but once you switch you can’t go back to it.
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3">
         {THEMES.map((t) => {
           const on = t.id === ctx.project.themeId;
           return (
             <button key={t.id} onClick={() => choose(t.id)} className={cn('overflow-hidden rounded-2xl border bg-white text-left transition', on ? 'border-indigo-500 ring-4 ring-indigo-100' : 'border-line hover:border-zinc-300')} aria-pressed={on}>
               <div className="relative">
-                <ThemeThumb themeId={t.id} name={ctx.project.recipientName} />
+                <ThemeThumb themeId={t.id} name={ctx.project.recipientName} sender={ctx.project.senderName} />
                 {on && <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-white"><Check size={12} strokeWidth={3} /></span>}
               </div>
               <div className="px-2.5 py-2">
