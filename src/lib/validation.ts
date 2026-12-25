@@ -15,7 +15,7 @@ import type {
 } from '@/types';
 import { RELATIONSHIPS } from '@/types';
 import { createPage, defaultDesignSettings, defaultPageDesign, emptyContent, uid } from '@/data/defaults';
-import { HEX_RE, THEMES } from '@/data/themes';
+import { HEX_RE, THEMES, isKnownTheme } from '@/data/themes';
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -166,7 +166,7 @@ export function sanitizeDesign(raw: unknown, themeId: string): DesignSettings {
 }
 
 function themeIdOf(v: unknown): string {
-  return THEMES.some((t) => t.id === v) ? (v as string) : THEMES[0].id;
+  return isKnownTheme(v) ? v : THEMES[0].id;
 }
 
 export function parseProject(id: string, data: Record<string, any>): Project {
