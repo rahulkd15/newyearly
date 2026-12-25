@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { SiteData, SitePage } from '@/types';
-import { resolveTheme } from '@/data/themes';
+import type { DesignSettings, SiteData, SitePage } from '@/types';
+import { brightness, resolveTheme } from '@/data/themes';
 import { fillTokens } from '@/data/defaults';
+import { useSkin } from '@/themes';
+import { useThemeFonts } from '@/themes/fonts';
+import type { Skin, SkinProps } from '@/themes/types';
 import { cn } from '@/utils/cn';
 import Effects from './Effects';
 
@@ -17,6 +20,8 @@ export interface GreetingSiteProps {
   selectedField?: string | null;
   onSelectField?: (f: string | null) => void;
   className?: string;
+  /** What the button on the page does, instead of turning to the next page. */
+  onButton?: () => void;
   /** Show a public call-to-action on the last page of published greetings. */
   showCreateCta?: boolean;
   /** Embedded demos (landing page): let a scroll that reaches the end of the phone screen continue on the page behind it. */
@@ -46,6 +51,9 @@ const variants: Record<string, Variants> = {
 export function splitParas(text: string): string[] {
   return text.split(/\n+/).map((t) => t.trim()).filter(Boolean);
 }
+
+/** Hindi and other scripts with marks above and below the letters need taller lines and no letter-spacing. */
+const tall = (text: string) => /[\u0600-\u0E7F]/.test(text) && 'gs-tall';
 
 function Typed({ text, enabled }: { text: string; enabled: boolean }) {
   const [n, setN] = useState(enabled ? 0 : text.length);
@@ -82,7 +90,53 @@ function Typed({ text, enabled }: { text: string; enabled: boolean }) {
   );
 }
 
-export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, className, showCreateCta = false, chainScroll = false }: GreetingSiteProps) {
+/**
+ * Describes a background the owner chose themselves, so a theme can keep its text readable on it:
+ * "page-…" for one page, "site-…" for the whole website, ending in "dark" or "light". Undefined = the theme's own look.
+ */
+function ownBackground(page: SitePage, design: DesignSettings): string | undefined {
+  const d = page.design;
+  if (d.background === 'image') return d.overlay >= 0.2 ? 'page-dark' : 'page-light'; // the overlay darkens the photo
+  if (d.background === 'solid') return brightness(d.color) > 0.55 ? 'page-light' : 'page-dark';
+  if (d.background === 'gradient') return (brightness(d.color) + brightness(d.color2)) / 2 > 0.55 ? 'page-light' : 'page-dark';
+  if (design.colors.background) return brightness(design.colors.background) > 0.55 ? 'site-light' : 'site-dark';
+  return undefined;
+}
+
+function skinProps(site: SiteData, index: number, motionOn: boolean): SkinProps {
+  const page = site.pages[index];
+  return {
+    index,
+    total: site.pages.length,
+    type: page.type,
+    year: site.designSettings.year,
+    recipient: site.recipientName,
+    sender: site.senderName,
+    title: site.websiteTitle,
+    motion: motionOn,
+    customBg: page.design.background !== 'theme' || !!site.designSettings.colors.background,
+  };
+}
+
+/** The welcome page as a still picture: no navigation, effects or animation. Used for theme thumbnails. */
+export function GreetingStill({ site, className }: { site: SiteData; className?: string }) {
+  const { theme, vars } = useMemo(() => resolveTheme(site.themeId, site.designSettings), [site]);
+  useThemeFonts(theme.webfonts);
+  const skin = useSkin(theme.id);
+  const props = skinProps(site, 0, false);
+  if (skin === undefined) return <div className={cn('gs-root', className)} style={vars} />;
+  return (
+    <div className={cn('gs-root gs-skin gs-still', skin?.kit && 'gs-kit', className)} style={vars} data-theme={theme.id} data-card={theme.card} data-page={props.type} aria-hidden inert>
+      {skin?.Scene && <div className="gs-scene"><skin.Scene {...props} /></div>}
+      <div className="absolute inset-0 z-[2]">
+        <PageBody page={site.pages[0]} ctx={{ recipient: site.recipientName, sender: site.senderName, year: props.year }} site={site} glyph={theme.glyph} skin={skin} skinProps={props} chainScroll={false} animOn={false} typing={false} editable={false} still selectedField={null} onAction={() => undefined} />
+      </div>
+      {skin?.Chrome && <div className="gs-chrome"><skin.Chrome {...props} /></div>}
+    </div>
+  );
+}
+
+export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, onButton, className, showCreateCta = false, chainScroll = false }: GreetingSiteProps) {
   const { designSettings: design, pages } = site;
   const reduceMotion = useReducedMotion();
   const { theme, colors, vars } = useMemo(() => resolveTheme(site.themeId, design), [site.themeId, design]);
@@ -151,12 +205,20 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
   const prevLabel = page.content.prevLabel || design.nav.prev;
   const mode = anim.enabled ? design.animations.transition : 'none';
 
+  useThemeFonts(theme.webfonts);
+  const skin = useSkin(theme.id);
+  const art = skinProps(site, index, anim.enabled);
+  if (skin === undefined) return <div className={cn('gs-root', className)} style={vars} aria-busy />;
+
   return (
     <div
-      className={cn('gs-root', editable && 'gs-editable', className)}
+      className={cn('gs-root', skin && 'gs-skin', skin?.kit && 'gs-kit', editable && 'gs-editable', className)}
       style={vars}
       data-theme={theme.id}
       data-card={theme.card}
+      data-page={page.type}
+      data-motion={anim.enabled ? undefined : 'off'}
+      data-bg={ownBackground(page, design)}
       onClick={editable ? () => onSelectField?.(null) : undefined}
       onTouchStart={(e) => {
         if (!editable) touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -170,10 +232,16 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
         if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) go(index + (dx < 0 ? 1 : -1));
       }}
     >
+      {skin?.Scene && (
+        <div className="gs-scene" data-off={page.design.background !== 'theme' || undefined} aria-hidden>
+          <skin.Scene {...art} />
+        </div>
+      )}
+
       {/* page backdrop (cross-fades) */}
       <AnimatePresence initial={false}>
         <motion.div key={`bg-${page.id}`} className="absolute inset-0 z-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: anim.enabled ? 0.5 : 0 }}>
-          <Backdrop page={page} index={index} glyph={theme.glyph} floats={anim.enabled} />
+          <Backdrop page={page} index={index} glyph={theme.glyph} floats={anim.enabled} plain={!!skin} />
         </motion.div>
       </AnimatePresence>
 
@@ -182,6 +250,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
         particles={anim.enabled && anim.particles}
         stars={anim.enabled && anim.stars}
         glyph={theme.glyph}
+        shape={theme.particle}
         colors={theme.particleColors}
         starColor={colors.accent}
         burst={burst}
@@ -204,6 +273,8 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
             ctx={ctx}
             site={site}
             glyph={theme.glyph}
+            skin={skin}
+            skinProps={art}
             chainScroll={chainScroll}
             animOn={anim.enabled}
             typing={anim.enabled && anim.typing && !editable}
@@ -211,7 +282,8 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
             selectedField={selectedField ?? null}
             onSelect={onSelectField}
             onAction={() => {
-              if (page.type === 'final') {
+              if (onButton) onButton();
+              else if (page.type === 'final') {
                 if (anim.enabled) setBurst((b) => b + 1);
               } else if (index < last) go(index + 1);
               else go(0);
@@ -220,9 +292,11 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
         </motion.div>
       </AnimatePresence>
 
+      {skin?.Chrome && <div className="gs-chrome" aria-hidden><skin.Chrome {...art} /></div>}
+
       {/* navigation */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-        <div className="pointer-events-auto mx-auto flex max-w-2xl flex-col items-center gap-3">
+      <div className="gs-nav pointer-events-none absolute inset-x-0 bottom-0 z-[5] px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+        <div className="gs-nav-inner pointer-events-auto mx-auto flex max-w-2xl flex-col items-center gap-3">
           {showCreateCta && !editable && index === last && (
             <>
               <Link
@@ -284,13 +358,13 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
               </AnimatePresence>
             </>
           )}
-          <div className="flex w-full items-center justify-between gap-3">
+          <div className="gs-nav-row flex w-full items-center justify-between gap-3">
           <button className="gs-nav-btn" disabled={index === 0} onClick={() => go(index - 1)} aria-label={prevLabel}>
             <ChevronLeft size={16} />
             <span className="max-w-[6.5rem] truncate">{prevLabel}</span>
           </button>
           {design.nav.showProgress && pages.length > 1 && (
-            <div className="flex min-w-0 items-center justify-center gap-1.5" role="tablist" aria-label="Page progress">
+            <div className="gs-dots flex min-w-0 items-center justify-center gap-1.5" role="tablist" aria-label="Page progress">
               {pages.length <= 8 ? (
                 pages.map((p, i) => (
                   <button
@@ -299,8 +373,8 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
                     aria-selected={i === index}
                     aria-label={`Go to page ${i + 1}`}
                     onClick={() => go(i)}
-                    className="h-2 rounded-full border-0 p-0 transition-all duration-300"
-                    style={{ width: i === index ? 26 : 8, background: i === index ? 'var(--gs-primary)' : 'var(--gs-border)', cursor: 'pointer' }}
+                    className="gs-dot"
+                    data-active={i === index || undefined}
                   />
                 ))
               ) : (
@@ -323,7 +397,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
 }
 
 /* ------------------------------------------------------------------ backdrop */
-function Backdrop({ page, index, glyph, floats }: { page: SitePage; index: number; glyph: string; floats: boolean }) {
+function Backdrop({ page, index, glyph, floats, plain }: { page: SitePage; index: number; glyph: string; floats: boolean; plain: boolean }) {
   const d = page.design;
   const style: CSSProperties = {};
   if (d.background === 'solid') style.background = d.color;
@@ -337,10 +411,10 @@ function Backdrop({ page, index, glyph, floats }: { page: SitePage; index: numbe
   return (
     <div className="absolute inset-0" style={style}>
       {d.background === 'image' && <div className="absolute inset-0" style={{ background: `rgba(0,0,0,${d.overlay})` }} />}
-      {d.background === 'theme' && (
+      {!plain && d.background === 'theme' && (
         <div className="absolute inset-0" style={{ background: `radial-gradient(60% 45% at ${hx}% ${hy}%, color-mix(in srgb, var(--gs-primary) 17%, transparent), transparent 72%)` }} />
       )}
-      {floats &&
+      {!plain && floats &&
         FLOATS.map((f, i) => (
           <span key={i} className="gs-float" style={{ left: `${(f.l + index * 9) % 92}%`, top: `${f.t}%`, fontSize: `${f.s}rem`, animationDelay: `${f.d}s`, animationDuration: `${8 + i}s` }} aria-hidden>
             {glyph}
@@ -358,16 +432,20 @@ interface SelProps {
 }
 
 function PageBody({
-  page, ctx, site, glyph, chainScroll, animOn, typing, editable, selectedField, onSelect, onAction,
+  page, ctx, site, glyph, skin, skinProps: art, chainScroll, animOn, typing, editable, still = false, selectedField, onSelect, onAction,
 }: {
   page: SitePage;
   ctx: { recipient: string; sender: string; year: string };
   site: SiteData;
   glyph: string;
+  skin: Skin | null;
+  skinProps: SkinProps;
   chainScroll: boolean;
   animOn: boolean;
   typing: boolean;
   editable: boolean;
+  /** thumbnails sit inside links and buttons, so their own button must not be a real one */
+  still?: boolean;
   selectedField: string | null;
   onSelect?: (f: string | null) => void;
   onAction: () => void;
@@ -405,29 +483,37 @@ function PageBody({
 
   const paras = splitParas(fill(c.body));
   const signature = c.signature ? fill(c.signature) : '';
+  const long = c.body.length > 200 && 'gs-long'; // enough text for columns
 
   const buttonSel = sel('button');
+  const Action = still ? 'span' : 'button';
 
-  return (
-    <div className={cn('h-full overflow-y-auto', chainScroll ? 'overscroll-auto touch-pan-y' : 'overscroll-contain')}>
+  const Ornament = skin?.Ornament;
+
+  const stack = (
       <div
         className={cn(
-          'mx-auto flex min-h-full w-full flex-col justify-center px-6 pt-16 pb-28',
-          left ? 'gs-left items-start text-left' : 'items-center text-center',
-          page.type === 'wishes' || c.images.length > 0 ? 'max-w-3xl' : 'max-w-2xl',
+          'gs-stack',
+          left && 'gs-left',
+          !skin && [
+            'mx-auto flex min-h-full w-full flex-col justify-center px-6 pt-16 pb-28',
+            left ? 'items-start text-left' : 'items-center text-center',
+            page.type === 'wishes' || c.images.length > 0 ? 'max-w-3xl' : 'max-w-2xl',
+          ],
         )}
       >
         {c.subheading && <p {...bp(0, 'subheading', 'gs-eyebrow')}>{fill(c.subheading)}</p>}
 
         {c.heading && (
-          <h1 {...bp(1, 'heading', cn('gs-h1', big && 'gs-h1--xl'))}>
+          <h1 {...bp(1, 'heading', cn('gs-h1', big && 'gs-h1--xl', tall(c.heading)))}>
             <Typed text={fill(c.heading)} enabled={typing} />
           </h1>
         )}
 
-        {page.type === 'welcome' && site.recipientName && <p {...bp(2, 'recipient', 'gs-script mt-3')}>{site.recipientName}</p>}
+        {page.type === 'welcome' && site.recipientName && <p {...bp(2, 'recipient', cn('gs-script mt-3', tall(site.recipientName)))}>{site.recipientName}</p>}
 
-        {(c.heading || page.type === 'welcome') && (
+        {Ornament && <Ornament {...art} />}
+        {!skin && (c.heading || page.type === 'welcome') && (
           <div className={cn('gs-orn', animOn && 'gs-rise')} style={{ animationDelay: '300ms' }} aria-hidden>
             <span>{glyph}</span>
           </div>
@@ -436,19 +522,19 @@ function PageBody({
         {paras.length > 0 &&
           (page.type === 'message' ? (
             <div className={cn('gs-card mt-2 w-full', animOn && 'gs-rise')} style={{ animationDelay: '380ms' }}>
-              <div {...sel('body')} style={fieldStyle('body')} className="gs-quote">
+              <div {...sel('body')} style={fieldStyle('body')} className={cn('gs-quote', long)}>
                 {paras.map((t, i) => (
                   <p key={i}>{t}</p>
                 ))}
               </div>
               {signature && (
-                <p {...sel('signature')} className="gs-sign mt-5" style={fieldStyle('signature')}>
+                <p {...sel('signature')} className={cn('gs-sign mt-5', tall(signature))} style={fieldStyle('signature')}>
                   {signature}
                 </p>
               )}
             </div>
           ) : (
-            <div {...bp(3, 'body', 'gs-body mt-1 w-full')}>
+            <div {...bp(3, 'body', cn('gs-body mt-1 w-full', long))}>
               {paras.map((t, i) => (
                 <p key={i}>{t}</p>
               ))}
@@ -456,13 +542,13 @@ function PageBody({
           ))}
 
         {c.items.length > 0 && (
-          <ul {...bp(4, 'items', 'mt-6 grid w-full gap-3 text-left @lg:grid-cols-2')}>
+          <ul {...bp(4, 'items', 'gs-list mt-6 grid w-full gap-3 text-left @lg:grid-cols-2')}>
             {c.items.map((t, i) => (
-              <li key={i} className={cn('gs-card flex items-start gap-3 !p-4', animOn && 'gs-rise')} style={{ animationDelay: `${450 + i * 120}ms` }}>
-                <span className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: 'var(--gs-primary)', fontFamily: 'var(--gs-font-h)' }}>
+              <li key={i} className={cn('gs-card gs-item', animOn && 'gs-rise')} style={{ animationDelay: `${450 + i * 120}ms` }}>
+                <span className="gs-num">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <span className="gs-body !opacity-100" style={{ fontSize: '1rem' }}>
+                <span className="gs-item-text">
                   {fill(t)}
                 </span>
               </li>
@@ -471,9 +557,9 @@ function PageBody({
         )}
 
         {c.images.length > 0 && (
-          <div {...bp(5, 'images', 'mt-7 grid w-full grid-cols-2 gap-3.5 @lg:grid-cols-3')}>
+          <div {...bp(5, 'images', 'gs-photos mt-7 grid w-full grid-cols-2 gap-3.5 @lg:grid-cols-3')}>
             {c.images.map((im, i) => (
-              <figure key={i} className="gs-photo" style={{ transform: `rotate(${[-2, 1.5, -1, 2.2, -1.6, 1][i % 6]}deg)` }}>
+              <figure key={i} className="gs-photo" style={skin ? undefined : { transform: `rotate(${[-2, 1.5, -1, 2.2, -1.6, 1][i % 6]}deg)` }}>
                 <img src={im.url} alt={im.caption || 'Shared memory'} loading="lazy" decoding="async" />
                 {im.caption && <figcaption>{im.caption}</figcaption>}
               </figure>
@@ -481,15 +567,20 @@ function PageBody({
           </div>
         )}
 
-        {signature && page.type !== 'message' && <p {...bp(6, 'signature', 'gs-sign mt-8')}>{signature}</p>}
+        {signature && page.type !== 'message' && <p {...bp(6, 'signature', cn('gs-sign mt-8', tall(signature)))}>{signature}</p>}
 
         {c.buttonText && (
-          <button {...bp(7, 'button', 'gs-btn')} onClick={editable ? buttonSel.onClick : onAction}>
-            {fill(c.buttonText)}
+          <Action {...bp(7, 'button', 'gs-btn')} onClick={editable ? buttonSel.onClick : onAction}>
+            <span>{fill(c.buttonText)}</span>
             <ArrowRight size={18} />
-          </button>
+          </Action>
         )}
       </div>
+  );
+
+  return (
+    <div className={cn('gs-scroll h-full overflow-y-auto', chainScroll ? 'overscroll-auto touch-pan-y' : 'overscroll-contain')} data-bg={ownBackground(page, site.designSettings)}>
+      {skin?.Frame ? <skin.Frame {...art}>{stack}</skin.Frame> : stack}
     </div>
   );
 }
