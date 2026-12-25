@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Brush, Layers, Lock, PartyPopper, Palette, QrCode, Smartphone, Sparkles, Wand2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo, buttonClass } from '@/components/ui/primitives';
@@ -9,14 +9,18 @@ import MeetTheCreator from '@/components/ui/MeetTheCreator';
 import { Accordion, EASE, Reveal } from '@/components/ui/motion';
 import GreetingSite from '@/components/greeting/GreetingSite';
 import ThemeThumb from '@/components/greeting/ThemeThumb';
-import { THEMES, getTheme } from '@/data/themes';
+import { THEMES, getTheme, type ThemeKind } from '@/data/themes';
+import { preloadSkin } from '@/themes';
+import { ThemeFilter } from '@/components/templates/ThemeGallery';
 import { sampleSite } from '@/data/sample';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { cn } from '@/utils/cn';
 
-// The best themes come first in THEMES, so the home page always showcases them.
-const FEATURED = THEMES.slice(0, 6).map((t) => t.id);
-const HERO_THEMES = THEMES.slice(0, 4).map((t) => t.id);
+/** The phone in the hero cycles through these: one strong theme of every kind. */
+const HERO_THEMES = ['paper-sunrise', 'mochi-pals', 'truck-art', 'movie-night', 'penguin-party', 'comic-book', 'toy-train', 'bento-box', 'rangoli', 'strawberry-milk'];
+const HERO_SECONDS = 8;
+/** "Top picks" in the templates section. */
+const PICKS = ['toy-train', 'strawberry-milk', 'boarding-pass', 'little-ocean', 'cherry-blossom', 'comic-book', 'chai-time', 'soft-clay', 'block-print', 'vinyl-record', 'dino-buddies', 'swiss-grid'];
 
 const FAQ = [
   { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer - no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
@@ -28,7 +32,7 @@ const FAQ = [
 
 const FEATURES = [
   { icon: Layers, title: 'A real multi-page experience', text: 'Welcome, message, memories, wishes and a final surprise - with Next/Previous, progress and smooth transitions. Add, rename, reorder or remove pages.' },
-  { icon: Palette, title: '10 distinct themes', text: 'Not colour swaps: each theme has its own typography, frames, card style and motion.' },
+  { icon: Palette, title: 'One hundred themes', text: 'Not colour swaps: a painted truck, a hill train, a cinema, mochi friends - each with its own layout, artwork and motion.' },
   { icon: Brush, title: 'Visual, no-code editor', text: 'Click any text in the live preview to change it. Backgrounds, colours, sizes and photos included.' },
   { icon: PartyPopper, title: 'Animations', text: 'Fireworks, confetti, floating stars and typing text - all optional.' },
   { icon: QrCode, title: 'Link + QR code', text: 'Share a unique URL or download a ready-to-print QR code. Visitors need no login at all.' },
@@ -37,12 +41,29 @@ const FEATURES = [
 
 export default function Landing() {
   usePageTitle('NEWYEARLY - Make New Year wishes more personal', { suffix: false });
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const signedIn = !!user;
   const [heroTheme, setHeroTheme] = useState(HERO_THEMES[0]);
+  const [heroAuto, setHeroAuto] = useState(true); // until the visitor picks a theme or touches the phone
+  const heroPhone = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [kind, setKind] = useState<'picks' | 'all' | ThemeKind>('picks');
+  const shown = kind === 'picks' ? PICKS.map(getTheme) : THEMES.filter((t) => kind === 'all' || t.kind === kind);
   const [menu, setMenu] = useState(false);
   const heroSite = useMemo(() => sampleSite(heroTheme, { pages: 5 }), [heroTheme]);
-  // Signed-in visitors go straight to their dashboard; everyone else goes to sign-in (which returns here after login).
-  const ctaTo = user ? '/dashboard' : '/login';
+  // Signed-in visitors go straight to their dashboard. While we are still finding out, the dashboard link is the safe one:
+  // it waits for the answer and only then asks to sign in. "Not known yet" must never count as "logged out".
+  const ctaTo = signedIn || loading ? '/dashboard' : '/login';
+  useEffect(() => {
+    if (!heroAuto || reduceMotion) return;
+    const next = HERO_THEMES[(HERO_THEMES.indexOf(heroTheme) + 1) % HERO_THEMES.length];
+    preloadSkin(next);
+    const timer = window.setInterval(() => {
+      const box = heroPhone.current?.getBoundingClientRect();
+      if (!document.hidden && box && box.bottom > 80 && box.top < window.innerHeight - 80) setHeroTheme(next);
+    }, HERO_SECONDS * 1000);
+    return () => window.clearInterval(timer);
+  }, [heroTheme, heroAuto, reduceMotion]);
   useEffect(() => {
     if (!menu) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
@@ -69,12 +90,12 @@ export default function Landing() {
             ))}
           </nav>
           <div className="hidden items-center gap-2 md:flex">
-            {user ? (
+            {signedIn ? (
               <Link to="/dashboard" className={buttonClass('primary', 'sm')}>Open dashboard</Link>
             ) : (
               <>
-                <Link to="/login" className={buttonClass('ghost', 'sm')}>Login</Link>
-                <Link to="/login" className={buttonClass('dark', 'sm')}>Get Started</Link>
+                <Link to={ctaTo} className={buttonClass('ghost', 'sm')}>Login</Link>
+                <Link to={ctaTo} className={buttonClass('dark', 'sm')}>Get Started</Link>
               </>
             )}
           </div>
@@ -112,12 +133,12 @@ export default function Landing() {
               style={{ transitionDelay: menu ? `${90 + links.length * 55}ms` : '0ms' }}
               className={cn('mt-5 flex gap-2 transition-[opacity,transform] duration-300 ease-out', menu ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0')}
             >
-              {user ? (
+              {signedIn ? (
                 <Link to="/dashboard" className={buttonClass('primary', 'md', 'flex-1')}>Open dashboard</Link>
               ) : (
                 <>
-                  <Link to="/login" className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
-                  <Link to="/login" className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
+                  <Link to={ctaTo} className={buttonClass('secondary', 'md', 'flex-1')}>Login</Link>
+                  <Link to={ctaTo} className={buttonClass('dark', 'md', 'flex-1')}>Get Started</Link>
                 </>
               )}
             </div>
@@ -159,15 +180,23 @@ export default function Landing() {
           </motion.div>
 
           <motion.div className="flex flex-col items-center" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12, ease: EASE }}>
-            <PhoneFrame className="h-[620px] w-[300px] sm:h-[660px] sm:w-[318px]">
-              {/* chainScroll: scrolling inside the phone works, and at its end the page behind keeps scrolling */}
-              <GreetingSite key={heroTheme} site={heroSite} chainScroll />
-            </PhoneFrame>
-            <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Try a theme">
+            <div ref={heroPhone} onPointerDown={() => setHeroAuto(false)} onFocus={() => setHeroAuto(false)}>
+              <PhoneFrame className="h-[620px] w-[300px] sm:h-[660px] sm:w-[318px]">
+                <motion.div key={heroTheme} className="h-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
+                  {/* chainScroll: scrolling inside the phone works, and at its end the page behind keeps scrolling */}
+                  <GreetingSite site={heroSite} chainScroll />
+                </motion.div>
+              </PhoneFrame>
+            </div>
+            <div className="mt-6 flex max-w-md flex-wrap justify-center gap-2" role="group" aria-label="Try a theme">
               {HERO_THEMES.map((id) => (
                 <button
                   key={id}
-                  onClick={() => setHeroTheme(id)}
+                  onClick={() => {
+                    setHeroAuto(false);
+                    setHeroTheme(id);
+                  }}
+                  aria-pressed={id === heroTheme}
                   className={cn('rounded-full border px-3.5 py-1.5 text-xs font-bold transition duration-200 active:scale-95', id === heroTheme ? 'border-ink bg-ink text-white' : 'border-line bg-white text-zinc-600 hover:border-zinc-400')}
                 >
                   {getTheme(id).name}
@@ -188,7 +217,7 @@ export default function Landing() {
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
-              { n: '01', t: 'Choose a template', d: 'Browse twenty distinct themes - royal, romantic, cosmic, playful - and preview each with your recipient’s name.' },
+              { n: '01', t: 'Choose a template', d: 'Browse a hundred themes - cute, desi, illustrated, minimal, retro - and preview each with your recipient’s name.' },
               { n: '02', t: 'Personalize your message', d: 'Edit every heading, message and wish in a live visual editor. Add photos and animations.' },
               { n: '03', t: 'Share your website', d: 'Publish to get a unique link and a downloadable QR code. Send it anywhere - it just opens.' },
             ].map((s, i) => (
@@ -210,32 +239,34 @@ export default function Landing() {
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">Featured templates</p>
-              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Twenty themes. Twenty personalities.</h2>
+              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">A hundred themes. Pick yours.</h2>
             </div>
             <Link to={ctaTo} className={buttonClass('secondary')}>Start with any theme <ArrowRight size={16} /></Link>
           </Reveal>
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURED.map((id, i) => {
-              const t = getTheme(id);
-              return (
-                <Reveal key={id} delay={(i % 3) * 0.08}>
-                <Link to={`/demo/${id}`} className="group block overflow-hidden rounded-3xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(28,26,36,0.35)] active:scale-[0.99]">
-                  <ThemeThumb themeId={id} className="transition duration-500 group-hover:scale-[1.03]" />
-                  <div className="flex items-center justify-between gap-3 p-5">
-                    <div>
-                      <h3 className="font-bold">{t.name}</h3>
-                      <p className="text-sm text-zinc-500">{t.tagline}</p>
+          <div className="mt-9">
+            <ThemeFilter value={kind} onChange={setKind} first={[{ id: 'picks', label: 'Top picks', count: PICKS.length }, { id: 'all', label: 'All', count: THEMES.length }]} />
+          </div>
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+            {shown.map((t, i) => (
+              <Reveal key={t.id} delay={(i % 3) * 0.06}>
+                <Link to={`/demo/${t.id}`} className="group block h-full overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(28,26,36,0.35)] active:scale-[0.99] sm:rounded-3xl">
+                  <ThemeThumb themeId={t.id} className="transition duration-500 group-hover:scale-[1.03]" />
+                  <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:p-5">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-bold sm:text-base">{t.name}</h3>
+                      <p className="hidden text-sm text-zinc-500 sm:block">{t.tagline}</p>
                     </div>
-                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-indigo-600">Preview <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
+                    <span className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-indigo-600 sm:flex">Preview <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span>
                   </div>
                 </Link>
-                </Reveal>
-              );
-            })}
+              </Reveal>
+            ))}
           </div>
-          <p className="mt-8 text-center text-sm text-zinc-500">
-            …plus {THEMES.length - FEATURED.length} more: {THEMES.filter((t) => !FEATURED.includes(t.id)).map((t) => t.name).join(', ')}.
-          </p>
+          {kind === 'picks' && (
+            <div className="mt-9 text-center">
+              <button type="button" onClick={() => setKind('all')} className={buttonClass('dark', 'lg')}>Show all {THEMES.length} themes</button>
+            </div>
+          )}
         </div>
       </section>
 
