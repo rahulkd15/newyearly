@@ -107,6 +107,7 @@ button { font-family: inherit; }
   font-size: calc(clamp(1.7rem, 7vw, 2.4rem) * var(--s, 1));
   font-size: calc(clamp(1.7rem, 8cqw, 3rem) * var(--s, 1));
 }
+.gs-h1.gs-tall, .gs-script.gs-tall, .gs-sign.gs-tall { line-height: 1.32; letter-spacing: 0; }
 .gs-body {
   font-size: calc(clamp(1rem, 4vw, 1.1rem) * var(--s, 1));
   font-size: calc(clamp(1rem, 4.3cqw, 1.28rem) * var(--s, 1));
@@ -160,6 +161,10 @@ button { font-family: inherit; }
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 22px 40px -24px rgba(67, 38, 15, 0.55);
   background-image: repeating-linear-gradient(transparent 0 33px, rgba(180, 83, 9, 0.09) 33px 34px);
 }
+
+.gs-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem; }
+.gs-num { margin-top: 0.125rem; font-family: var(--gs-font-h); font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gs-primary); }
+.gs-item-text { font-size: 1rem; line-height: 1.75; color: var(--gs-text); overflow-wrap: anywhere; }
 
 .gs-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
@@ -220,6 +225,8 @@ button { font-family: inherit; }
 .gs-nav-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .gs-nav-btn:disabled { opacity: 0; pointer-events: none; }
 .gs-nav-btn--primary { background: var(--gs-primary); color: var(--gs-on-primary); border-color: transparent; font-weight: 600; }
+.gs-dot { height: 0.5rem; width: 0.5rem; padding: 0; border: 0; border-radius: 999px; background: var(--gs-border); cursor: pointer; transition: all 0.3s ease; }
+.gs-dot[data-active] { width: 1.625rem; background: var(--gs-primary); }
 .gs-root[data-theme="friendship-forever"] .gs-nav-btn { border-width: 2px; }
 .gs-root[data-theme="luxury-black"] .gs-nav-btn, .gs-root[data-theme="midnight-gold"] .gs-nav-btn { border-radius: 2px; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; }
 
@@ -357,7 +364,8 @@ button { font-family: inherit; }
   .gs-rise, .gs-float, .gs-pulse { animation: none; }
 }
 
-.gs-editable [data-field] { cursor: pointer; outline: 1.5px dashed transparent; outline-offset: 5px; border-radius: 6px; transition: outline-color 0.15s; }
+.gs-editable [data-field] { cursor: pointer; outline: 1.5px dashed transparent; outline-offset: 5px; transition: outline-color 0.15s; }
+:where(.gs-editable [data-field]) { border-radius: 6px; } /* zero specificity: buttons and tiles keep their own shape */
 .gs-editable [data-field]:hover { outline-color: color-mix(in srgb, var(--gs-accent) 80%, transparent); }
 .gs-editable [data-field][data-selected="true"] { outline: 2px solid #6366f1; }
 .gs-editable { cursor: default; }
