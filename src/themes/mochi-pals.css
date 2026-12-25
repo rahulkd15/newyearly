@@ -1,0 +1,63 @@
+[data-theme="mochi-pals"] { --mp-floor: max(10.6rem, 20cqh); }
+@container (min-width: 600px) { [data-theme="mochi-pals"] .gs-scroll { --mp-floor: max(11.6rem, 19cqh); } }
+[data-theme="mochi-pals"] .mp { position: absolute; inset: 0; transition: background-color 0.7s ease; }
+[data-theme="mochi-pals"] .mp-ground { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--mp-floor) - 2rem); }
+[data-theme="mochi-pals"] .mp-row { position: absolute; left: 50%; bottom: 4.5rem; display: flex; align-items: flex-end; justify-content: space-between; width: min(94%, 25rem); transform: translateX(-50%); }
+[data-theme="mochi-pals"] .mp-pal { width: 27%; transform-origin: 50% 100%; }
+[data-theme="mochi-pals"] .mp-bunny { width: 31%; margin-bottom: 0.7rem; }
+/* two identical hops with different names, so the animation restarts on every page */
+[data-theme="mochi-pals"] [data-hop="0"] .mp-pal { animation: mp-hop-a 0.75s cubic-bezier(0.3, 0, 0.4, 1) both, mp-breathe 2.8s ease-in-out 1.2s infinite; }
+[data-theme="mochi-pals"] [data-hop="1"] .mp-pal { animation: mp-hop-b 0.75s cubic-bezier(0.3, 0, 0.4, 1) both, mp-breathe 2.8s ease-in-out 1.2s infinite; }
+[data-theme="mochi-pals"] .mp .mp-bunny { animation-delay: 0.12s, 1.6s; }
+[data-theme="mochi-pals"] .mp .mp-bear { animation-delay: 0.24s, 2s; }
+@keyframes mp-hop-a { 0%, 100% { transform: none; } 18% { transform: scale(1.12, 0.84); } 48% { transform: translateY(-34%) scale(0.94, 1.08); } 78% { transform: scale(1.1, 0.88); } }
+@keyframes mp-hop-b { 0%, 100% { transform: none; } 18% { transform: scale(1.12, 0.84); } 48% { transform: translateY(-34%) scale(0.94, 1.08); } 78% { transform: scale(1.1, 0.88); } }
+@keyframes mp-breathe { 50% { transform: scale(1.03, 0.965); } }
+[data-theme="mochi-pals"] .mp-eyes { transform-box: fill-box; transform-origin: center; animation: mp-blink 4.6s linear infinite; }
+[data-theme="mochi-pals"] .mp-bunny .mp-eyes { animation-delay: 1.3s; }
+[data-theme="mochi-pals"] .mp-bear .mp-eyes { animation-delay: 2.7s; }
+@keyframes mp-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+[data-theme="mochi-pals"] .mp-cloud { position: absolute; width: 25cqmin; max-width: 11rem; animation: mp-drift 9s ease-in-out infinite alternate; }
+[data-theme="mochi-pals"] .mp-cloud-a { top: 5cqh; left: 3cqw; }
+[data-theme="mochi-pals"] .mp-cloud-b { top: 10cqh; right: 2cqw; width: 19cqmin; animation-duration: 12s; animation-direction: alternate-reverse; }
+@keyframes mp-drift { from { transform: translate(-6px, 0); } to { transform: translate(12px, 6px); } }
+
+/* the page ends above the friends' heads, so text never runs over their faces */
+[data-theme="mochi-pals"] .gs-scroll { height: calc(100% - var(--mp-floor) - 1.6rem); -webkit-mask: linear-gradient(#000 calc(100% - 1.4rem), transparent); mask: linear-gradient(#000 calc(100% - 1.4rem), transparent); }
+[data-theme="mochi-pals"] .gs-stack { max-width: 44rem; padding: min(4.4rem, 7cqh) 1.2rem 1.9rem; }
+[data-theme="mochi-pals"] .gs-eyebrow { margin-bottom: 0.7rem; padding: 0.35rem 0.95rem 0.4rem; border: 2.5px solid var(--gs-border); border-radius: 99px; background: #fff; color: var(--gs-text); font-size: calc(0.92rem * var(--s, 1)); font-weight: 800; letter-spacing: 0; line-height: 1.3; text-transform: none; }
+[data-theme="mochi-pals"] .gs-h1 { font-size: calc(clamp(1.75rem, 9.3cqw, 3.4rem) * var(--s, 1)); line-height: 1.12; text-shadow: 4px 0 #fff, -4px 0 #fff, 0 4px #fff, 0 -4px #fff, 3px 3px #fff, -3px 3px #fff, 3px -3px #fff, -3px -3px #fff, 0 7px 0 rgba(90, 61, 54, 0.2); }
+[data-theme="mochi-pals"] .gs-h1--xl { font-size: calc(clamp(2.1rem, min(11.6cqw, 9cqh), 4.4rem) * var(--s, 1)); }
+[data-theme="mochi-pals"] .gs-script { margin-top: 0.9rem; padding: 0.2rem 1.4rem 0.35rem; border: 3px solid var(--gs-border); border-radius: 99px; background: var(--gs-primary); color: #fff; font-size: calc(clamp(1.35rem, 6.8cqw, 2.2rem) * var(--s, 1)); line-height: 1.35; rotate: -2deg; }
+[data-theme="mochi-pals"] :is(.gs-body, .gs-quote) { font-family: var(--gs-font-b); font-size: calc(clamp(1.02rem, 4.3cqw, 1.16rem) * var(--s, 1)); font-weight: 700; line-height: 1.5; }
+[data-theme="mochi-pals"] .gs-body { margin-top: 1rem; }
+[data-theme="mochi-pals"] .gs-card { position: relative; margin-top: 1.1rem; padding: 1.15rem 1.2rem; border: 3px solid var(--gs-border); border-radius: 1.6rem; background: #fff; }
+/* speech bubble */
+[data-theme="mochi-pals"] .gs-stack > .gs-card::after { content: ""; position: absolute; left: 50%; bottom: -0.86rem; width: 1.35rem; height: 1.35rem; border: solid var(--gs-border); border-width: 0 3px 3px 0; border-bottom-right-radius: 0.35rem; background: #fff; transform: translateX(-50%) rotate(45deg); }
+[data-theme="mochi-pals"] .gs-sign { font-size: calc(clamp(1.1rem, 5.2cqw, 1.5rem) * var(--s, 1)); line-height: 1.3; }
+[data-theme="mochi-pals"] .gs-list { gap: 0.55rem; margin-top: 1rem; }
+[data-theme="mochi-pals"] .gs-item { align-items: center; gap: 0.7rem; margin: 0; padding: 0.55rem 1rem 0.55rem 0.6rem; border-radius: 1.3rem; }
+[data-theme="mochi-pals"] .gs-num { display: grid; flex: none; place-items: center; width: 2.1rem; height: 2.1rem; margin: 0; border-radius: 50%; background: #ffd166; color: var(--gs-text); font-size: 0.88rem; font-weight: 400; }
+[data-theme="mochi-pals"] .gs-item:nth-child(3n + 2) .gs-num { background: #a8dccf; }
+[data-theme="mochi-pals"] .gs-item:nth-child(3n) .gs-num { background: #ffb3c4; }
+[data-theme="mochi-pals"] .gs-item-text { font-weight: 700; line-height: 1.3; }
+[data-theme="mochi-pals"] .gs-photo { padding: 0.4rem; border: 3px solid var(--gs-border); border-radius: 1.3rem; box-shadow: none; }
+[data-theme="mochi-pals"] .gs-photo:nth-child(odd) { rotate: -2deg; }
+[data-theme="mochi-pals"] .gs-photo:nth-child(even) { rotate: 2deg; }
+[data-theme="mochi-pals"] .gs-photo img { border-radius: 0.85rem; }
+[data-theme="mochi-pals"] .gs-photo figcaption { color: var(--gs-text); font: 800 0.88rem/1.25 var(--gs-font-b); }
+[data-theme="mochi-pals"] .gs-btn { margin-top: 1.1rem; padding: 0.8rem 1.5rem; border: 3px solid var(--gs-border); box-shadow: 0 5px 0 var(--gs-border); font-size: calc(1.08rem * var(--s, 1)); font-weight: 800; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+[data-theme="mochi-pals"] .gs-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--gs-border); }
+[data-theme="mochi-pals"] .gs-btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--gs-border); }
+[data-theme="mochi-pals"] .gs-nav-btn { border-width: 3px; font-weight: 800; }
+[data-theme="mochi-pals"] .gs-nav-btn--primary { border-color: var(--gs-border); background: #ffd166; color: var(--gs-text); }
+[data-theme="mochi-pals"] .gs-dot { background: rgba(90, 61, 54, 0.24); }
+[data-theme="mochi-pals"] .gs-dot[data-active] { background: var(--gs-primary); }
+[data-theme="mochi-pals"].gs-still { --mp-floor: 8.4rem; }
+[data-theme="mochi-pals"].gs-still .mp-row { bottom: 1.3rem; width: 24rem; }
+[data-theme="mochi-pals"].gs-still .mp-ground { height: 4.6rem; }
+[data-theme="mochi-pals"].gs-still .gs-stack { justify-content: flex-start; padding: 2.1rem 1.2rem 0; }
+[data-theme="mochi-pals"].gs-still :is(.gs-eyebrow, .gs-btn) { display: none; }
+[data-theme="mochi-pals"].gs-still .gs-h1--xl { font-size: 3.1rem; }
+[data-theme="mochi-pals"].gs-still .gs-script { margin-top: 0.5rem; font-size: 1.7rem; }
+[data-theme="mochi-pals"] .gs-scroll[data-bg$="dark"] .gs-stack > :is(.gs-body, .gs-sign) { color: var(--gs-own-text, #fff); }

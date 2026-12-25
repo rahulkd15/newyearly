@@ -1,0 +1,21 @@
+[data-theme="dino-buddies"] { --k-floor: max(12.2rem, 23cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: max(4.4rem, 19.5cqh); --k-xl: 12.8cqw; --k-shadow: 0 5px 0 #a9d8b2; --k-radius: 1.2rem; --k-tag: #e0662f; --k-num: #2c8f6a; --k-btn-shadow: 0 5px 0 #963f17; }
+[data-theme="dino-buddies"] .db { position: absolute; inset: 0; background: linear-gradient(rgba(255, 246, 210, 0.75), transparent 50%); }
+[data-theme="dino-buddies"] .db-cloud { position: absolute; top: 5cqh; right: 3cqw; width: 24cqmin; max-width: 11rem; animation: kit-drift 26s ease-in-out infinite alternate; }
+[data-theme="dino-buddies"] .db-volcano { position: absolute; right: 16cqw; bottom: 6.2rem; width: min(52cqw, 17rem); }
+[data-theme="dino-buddies"] .db-heart { animation: db-puff 3.3s ease-out infinite backwards; translate: 0 0; }
+@keyframes db-puff { from { opacity: 0; translate: 0 10px; } 20% { opacity: 1; } to { opacity: 0; translate: -14px -46px; } }
+[data-theme="dino-buddies"] .db-hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 9rem; }
+[data-theme="dino-buddies"] .db-long { position: absolute; left: -2.1rem; bottom: 1rem; height: calc(100% - 2.4rem); max-height: 50rem; transform-origin: 8% 98%; animation: db-look 5s ease-in-out infinite alternate; }
+@keyframes db-look { from { transform: rotate(-0.8deg); } to { transform: rotate(1.6deg); } }
+[data-theme="dino-buddies"] .db-egg { position: absolute; left: 50%; bottom: 4.3rem; width: min(5.6rem, 23cqw); margin-left: -3.4rem; transform-origin: 50% 100%; animation: db-wobble 2.6s ease-in-out infinite; }
+[data-theme="dino-buddies"] .db-egg[data-stage="4"] { animation: none; }
+@keyframes db-wobble { 0%, 62%, 100% { transform: none; } 68% { transform: rotate(-9deg); } 76% { transform: rotate(8deg); } 84% { transform: rotate(-6deg); } 92% { transform: rotate(3deg); } }
+[data-theme="dino-buddies"] .db-top { transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+[data-theme="dino-buddies"] .db-baby { transform-box: fill-box; transform-origin: 50% 100%; animation: db-peek 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) 0.35s backwards; }
+@keyframes db-peek { from { transform: translateY(26px) scaleY(0.4); } }
+[data-theme="dino-buddies"] .db-rex { position: absolute; right: 3cqw; bottom: 4rem; width: min(8.4rem, 33cqw); }
+[data-theme="dino-buddies"] .db-arm { transform-box: fill-box; transform-origin: 50% 0; animation: kit-sway 0.35s ease-in-out infinite alternate; }
+[data-theme="dino-buddies"].gs-still { --k-still-top: 2.4rem; --k-still-h: 3.1rem; }
+[data-theme="dino-buddies"].gs-still .gs-stack { padding-left: 6.5rem; }
+[data-theme="dino-buddies"].gs-still .db-rex { right: 2.4rem; bottom: 0.8rem; width: 9rem; } [data-theme="dino-buddies"].gs-still .db-egg { left: 48%; bottom: 0.9rem; width: 5.4rem; } [data-theme="dino-buddies"].gs-still .db-volcano { right: 9rem; bottom: 4rem; } [data-theme="dino-buddies"].gs-still .db-long { left: 0.4rem; height: 25rem; } [data-theme="dino-buddies"].gs-still .db-hills { height: 7rem; }
+@container (min-width: 700px) { [data-theme="dino-buddies"]:not(.gs-still) .db-long { left: 3cqw; } [data-theme="dino-buddies"]:not(.gs-still) .db-rex { right: 16cqw; width: 10rem; } [data-theme="dino-buddies"]:not(.gs-still) .db-volcano { right: 4cqw; } }

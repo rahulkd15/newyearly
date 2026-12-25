@@ -1,0 +1,17 @@
+[data-theme="tiny-planets"] { --k-floor: max(11.4rem, 21cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: max(4.4rem, 15cqh); --k-xl: 12.2cqw; --k-xl-max: 3.7rem; --k-wide: 54rem; --k-h: 9.6cqw; --k-h-max: 3.3rem; --k-lh: 1.06; --k-radius: 1.6rem; --k-shadow: 0 14px 28px -18px rgba(42, 44, 87, 0.55); --k-tag: #3f58c9; --k-num: #ffc845; --k-num-ink: #2a2c57; }
+[data-theme="tiny-planets"] .tp { position: absolute; inset: 0; }
+[data-theme="tiny-planets"] .tp-stars { position: absolute; inset: 0; background: radial-gradient(circle, #fff 0 2px, transparent 2.6px) 10px 14px / 74px 82px, radial-gradient(circle, #ffc845 0 2.5px, transparent 3px) 46px 58px / 148px 164px, radial-gradient(circle, #f2a0b4 0 2px, transparent 2.6px) 104px 20px / 190px 136px; }
+[data-theme="tiny-planets"] .tp-system { position: absolute; left: 50%; bottom: 5.4rem; width: 0; height: 0; }
+[data-theme="tiny-planets"] .tp-push { position: absolute; width: 0; height: 0; transition: transform 1.8s cubic-bezier(0.35, 0, 0.2, 1); }
+[data-theme="tiny-planets"] .tp-orbit { position: absolute; top: calc(var(--r) * -1); left: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border: 2px dashed rgba(63, 88, 201, 0.26); border-radius: 50%; animation: kit-spin 60s linear infinite; }
+[data-theme="tiny-planets"] .tp-spot { position: absolute; inset: 0; }
+[data-theme="tiny-planets"] .tp-planet { position: absolute; top: 0; left: 50%; translate: -50% -50%; transition: rotate 1.8s cubic-bezier(0.35, 0, 0.2, 1); }
+[data-theme="tiny-planets"] .tp-planet svg { animation: kit-spin 60s linear infinite reverse; }
+[data-theme="tiny-planets"] .tp-sun { position: absolute; left: -23cqmin; top: -23cqmin; width: 46cqmin; height: 46cqmin; }
+[data-theme="tiny-planets"] .tp-rays { animation: kit-spin 60s linear infinite; }
+[data-theme="tiny-planets"] .tp-corner { position: absolute; animation: kit-bob 5s ease-in-out infinite alternate; }
+[data-theme="tiny-planets"] .tp-corner-a { top: 3cqh; left: 3cqw; width: 17cqmin; max-width: 8rem; } [data-theme="tiny-planets"] .tp-corner-b { top: 4.5cqh; right: 3cqw; width: 23cqmin; max-width: 10rem; animation-delay: -2.5s; }
+[data-theme="tiny-planets"] .tp-rocket { position: absolute; left: 0; top: 0; width: 2.3rem; animation: tp-launch 2.3s cubic-bezier(0.5, 0.1, 0.7, 0.9) both; }
+@keyframes tp-launch { from { transform: translate(-4rem, 88cqh) rotate(38deg); } to { transform: translate(104cqw, -16cqh) rotate(52deg); } }
+[data-theme="tiny-planets"] .tp-flame { transform-box: fill-box; transform-origin: 50% 0; animation: kit-flicker 0.18s linear infinite; }
+[data-theme="tiny-planets"].gs-still { --k-still-top: 4.6rem; --k-still-h: 3rem; } [data-theme="tiny-planets"].gs-still .tp-system { bottom: -1rem; } [data-theme="tiny-planets"].gs-still .tp-push:nth-child(n + 2) .tp-planet { display: none; }

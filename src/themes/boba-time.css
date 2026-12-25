@@ -1,0 +1,13 @@
+[data-theme="boba-time"] { --k-floor: max(9.6rem, 18cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: 5.6rem; --k-wide-top: 5.6rem; --k-xl: 15.5cqw; --k-line: 2.5px solid #452a20; --k-radius: 1.5rem; --k-tag: #6b3a26; --k-num: #452a20; --k-btn-line: 2.5px solid #452a20; --k-btn-shadow: 0 5px 0 #452a20; --k-dot: rgba(255, 250, 243, 0.55); --k-dot-on: #fffaf3; }
+[data-theme="boba-time"] .bt { position: absolute; inset: 0; transition: background-color 0.9s ease; }
+[data-theme="boba-time"] .bt-foam { position: absolute; top: 2rem; left: 0; width: 200%; height: 2.7rem; animation: bt-wave 9s linear infinite; }
+[data-theme="boba-time"] .bt-foam-back { top: 2.5rem; animation-duration: 14s; animation-direction: reverse; }
+[data-theme="boba-time"] .bt::before { content: ""; position: absolute; inset: 0 0 auto; height: 2.1rem; background: #fffaf0; }
+@keyframes bt-wave { to { transform: translateX(-50%); } }
+[data-theme="boba-time"] .bt-straw { position: absolute; top: -3rem; right: -0.7rem; width: 2.2rem; height: 58cqh; border: 2.5px solid #452a20; border-radius: 0.4rem; background: repeating-linear-gradient(35deg, var(--straw) 0 0.9rem, #fff 0.9rem 1.8rem); opacity: 0.88; transform: rotate(3deg); transform-origin: 50% 0; }
+[data-theme="boba-time"] .bt-ice { position: absolute; width: 3.6rem; height: 3.6rem; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 0.9rem; background: rgba(255, 255, 255, 0.24); animation: kit-bob 4s ease-in-out infinite alternate; }
+[data-theme="boba-time"] .bt-ice-a { top: 4.2rem; left: 4cqw; rotate: 14deg; } [data-theme="boba-time"] .bt-ice-b { top: 4.4rem; left: 74cqw; rotate: -18deg; width: 2.7rem; height: 2.7rem; animation-delay: -2s; } [data-theme="boba-time"] .bt-ice-c { top: 56cqh; right: 3cqw; rotate: 24deg; animation-delay: -1s; }
+[data-theme="boba-time"] .bt-shine { position: absolute; inset: 0 auto 0 0; width: 0.75rem; margin-left: 0.5rem; border-radius: 99px; background: rgba(255, 255, 255, 0.4); }
+[data-theme="boba-time"] .bt-pearl { position: absolute; margin-bottom: 1.4rem; translate: -50% 0; }
+[data-theme="boba-time"].gs-still { --k-still-top: 5.4rem; --k-still-h: 3.9rem; }
+[data-theme="boba-time"].gs-still .bt-foam { top: 1.2rem; } [data-theme="boba-time"].gs-still .bt::before { height: 1.3rem; } [data-theme="boba-time"].gs-still .bt-pearl { margin-bottom: 0; }

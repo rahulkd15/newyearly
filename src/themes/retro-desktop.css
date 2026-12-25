@@ -1,0 +1,73 @@
+[data-theme="retro-desktop"] {
+  --rd-out: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --rd-in: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+}
+[data-theme="retro-desktop"] .rd-icons { display: flex; gap: 0.4rem; padding: 2.6rem 0.8rem 0; }
+[data-theme="retro-desktop"] .rd-icons span { display: grid; flex: 1; justify-items: center; gap: 0.25rem; }
+[data-theme="retro-desktop"] .rd-icons svg { width: 2.5rem; }
+[data-theme="retro-desktop"] .rd-icons b { color: #fff; font: 400 1.05rem/1 var(--gs-font-b); text-align: center; }
+[data-theme="retro-desktop"] .gs-chrome { z-index: 6; }
+[data-theme="retro-desktop"] .rd-clock { display: none; position: absolute; right: 0.4rem; bottom: 0.35rem; z-index: 6; padding: 0.55rem 0.9rem 0.5rem; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; font: 400 1.25rem/1 var(--gs-font-b); }
+
+[data-theme="retro-desktop"] .gs-scroll { -webkit-mask: none; mask: none; }
+[data-theme="retro-desktop"] .rd-desk { display: grid; align-items: center; min-height: 100%; padding: 7.6rem 0.8rem 4.6rem; }
+[data-theme="retro-desktop"] .rd-win { width: 100%; max-width: 40rem; margin-inline: auto; padding: 3px; background: var(--gs-surface); box-shadow: var(--rd-out), 5px 5px 0 rgba(0, 0, 0, 0.28); }
+[data-theme="retro-desktop"] .rd-title { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.25rem 0.25rem 0.4rem; background: linear-gradient(90deg, var(--gs-primary), #1084d0); color: #fff; }
+[data-theme="retro-desktop"] .rd-title svg { width: 1.15rem; margin-right: 0.2rem; }
+[data-theme="retro-desktop"] .rd-title span { flex: 1; overflow: hidden; font: 400 1.35rem/1 var(--gs-font-b); text-overflow: ellipsis; white-space: nowrap; }
+[data-theme="retro-desktop"] .rd-title i { display: grid; place-items: center; width: 1.35rem; height: 1.25rem; background: var(--gs-surface); box-shadow: var(--rd-out); color: #000; font: 700 0.9rem/1 Arial, sans-serif; }
+[data-theme="retro-desktop"] .rd-title i:nth-of-type(1) { padding-bottom: 0.35rem; }
+[data-theme="retro-desktop"] .rd-menu { display: flex; gap: 1.1rem; padding: 0.35rem 0.6rem 0.2rem; font: 400 1.2rem/1 var(--gs-font-b); }
+[data-theme="retro-desktop"] .rd-status { display: flex; gap: 3px; margin-top: 3px; font: 400 1.05rem/1 var(--gs-font-b); }
+[data-theme="retro-desktop"] .rd-status span { padding: 0.3rem 0.5rem; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+[data-theme="retro-desktop"] .rd-status span:first-child { flex: 1; }
+
+[data-theme="retro-desktop"] .gs-stack { max-width: none; min-height: 0; padding: 1.35rem 1rem 1.3rem; }
+[data-theme="retro-desktop"] .gs-eyebrow { margin-bottom: 0.6rem; color: var(--gs-muted); font-size: calc(1.3rem * var(--s, 1)); font-weight: 400; letter-spacing: 0; line-height: 1.1; text-transform: none; }
+[data-theme="retro-desktop"] .gs-h1 { color: var(--gs-primary); font-size: calc(clamp(2rem, 10.4cqw, 3.6rem) * var(--s, 1)); line-height: 0.95; }
+[data-theme="retro-desktop"] .gs-h1--xl { font-size: calc(clamp(2.5rem, 13.4cqw, 4.9rem) * var(--s, 1)); line-height: 0.88; }
+[data-theme="retro-desktop"] .gs-script { display: flex; align-items: center; width: 100%; max-width: 24rem; margin-top: 1.1rem; padding: 0.35rem 0.7rem; background: #fff; box-shadow: var(--rd-in); color: #000; font-size: calc(1.85rem * var(--s, 1)); line-height: 1.1; text-align: left; }
+[data-theme="retro-desktop"] .gs-script::before { content: "User:"; margin-right: 0.55rem; color: var(--gs-muted); font-size: 1.35rem; }
+[data-theme="retro-desktop"] .gs-script::after { content: ""; width: 0.55rem; height: 1.4rem; margin-left: 0.15rem; background: #000; animation: rd-caret 1.1s steps(1) infinite; }
+@keyframes rd-caret { 50% { opacity: 0; } }
+[data-theme="retro-desktop"] .rd-load { width: 100%; max-width: 24rem; margin-top: 0.9rem; font: 400 1.25rem/1.2 var(--gs-font-b); text-align: left; }
+[data-theme="retro-desktop"] .rd-load div { height: 1.4rem; margin-top: 0.15rem; padding: 4px; background: #fff; box-shadow: var(--rd-in); }
+[data-theme="retro-desktop"] .rd-load i { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(90deg, var(--gs-primary) 0 10px, transparent 10px 12px); animation: rd-fill 3.4s steps(18) 0.4s backwards; }
+@keyframes rd-fill { from { width: 0; } }
+[data-theme="retro-desktop"] :is(.gs-body, .gs-quote) { font-family: var(--gs-font-b); font-size: calc(clamp(1.3rem, 5.6cqw, 1.5rem) * var(--s, 1)); line-height: 1.18; }
+[data-theme="retro-desktop"] .gs-body { margin-top: 0.9rem; }
+[data-theme="retro-desktop"] .gs-card { margin-top: 0.9rem; padding: 0.9rem 0.95rem; border: 0; border-radius: 0; background: #fff; box-shadow: var(--rd-in); text-align: left; }
+[data-theme="retro-desktop"] .gs-sign { color: var(--gs-primary); font-size: calc(1.6rem * var(--s, 1)); line-height: 1.1; }
+[data-theme="retro-desktop"] .gs-list { display: block; margin-top: 1rem; padding: 0.35rem 0; background: #fff; box-shadow: var(--rd-in); }
+[data-theme="retro-desktop"] .gs-item { gap: 0.7rem; margin: 0; padding: 0.45rem 0.85rem; background: none; box-shadow: none; }
+[data-theme="retro-desktop"] .gs-num { position: relative; flex: none; width: 1.3rem; height: 1.3rem; margin: 0.05rem 0 0; background: #fff; box-shadow: var(--rd-in); font-size: 0; }
+[data-theme="retro-desktop"] .gs-num::after { content: "✔"; position: absolute; inset: 0; display: grid; place-items: center; color: #000; font: 700 0.85rem/1 Arial, sans-serif; }
+[data-theme="retro-desktop"] .gs-item-text { font-size: calc(1.35rem * var(--s, 1)); line-height: 1.12; }
+[data-theme="retro-desktop"] .gs-photos { gap: 0.7rem; }
+[data-theme="retro-desktop"] .gs-photo { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 3px; border-radius: 0; background: var(--gs-surface); box-shadow: var(--rd-out); }
+[data-theme="retro-desktop"] .gs-photo img { border-radius: 0; }
+[data-theme="retro-desktop"] .gs-photo figcaption { overflow: hidden; margin-bottom: 3px; padding: 0.2rem 0.4rem; background: var(--gs-primary); color: #fff; font: 400 1.1rem/1.1 var(--gs-font-b); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+[data-theme="retro-desktop"] :is(.gs-btn, .gs-nav-btn) { border: 0; border-radius: 0; background: var(--gs-surface); box-shadow: var(--rd-out); color: #000; font-family: var(--gs-font-b); font-weight: 400; transition: none; }
+[data-theme="retro-desktop"] .gs-btn { margin-top: 1.2rem; padding: 0.65rem 1.5rem; outline: 1px dotted #000; outline-offset: -7px; font-size: calc(1.5rem * var(--s, 1)); line-height: 1.1; }
+[data-theme="retro-desktop"] :is(.gs-btn, .gs-nav-btn):active:not(:disabled) { box-shadow: var(--rd-in); transform: none; }
+[data-theme="retro-desktop"] .gs-nav { padding: 0.28rem 0.35rem max(0.28rem, env(safe-area-inset-bottom)); background: var(--gs-surface); box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff; }
+[data-theme="retro-desktop"] .gs-nav-inner { max-width: none; }
+[data-theme="retro-desktop"] .gs-nav-btn { min-height: 2.4rem; padding: 0 0.85rem; font-size: 1.3rem; }
+[data-theme="retro-desktop"] .gs-nav-btn--primary { font-weight: 400; }
+[data-theme="retro-desktop"] .gs-dots { gap: 0.25rem; }
+[data-theme="retro-desktop"] .gs-dot, [data-theme="retro-desktop"] .gs-dot[data-active] { width: 1.35rem; height: 1.35rem; border-radius: 0; background: var(--gs-surface); box-shadow: var(--rd-out); }
+[data-theme="retro-desktop"] .gs-dot[data-active] { background: var(--gs-primary); box-shadow: var(--rd-in); }
+[data-theme="retro-desktop"].gs-still .rd-icons { flex-direction: column; width: 6rem; padding: 1.1rem 0 0 0.6rem; gap: 0.8rem; }
+[data-theme="retro-desktop"].gs-still .rd-desk { padding: 1rem 1.2rem 1rem 7rem; }
+[data-theme="retro-desktop"].gs-still .gs-eyebrow { display: none; }
+[data-theme="retro-desktop"].gs-still .gs-stack { padding: 1rem; }
+[data-theme="retro-desktop"].gs-still .gs-h1--xl { font-size: 3.5rem; }
+[data-theme="retro-desktop"].gs-still .gs-btn { margin-top: 0.8rem; }
+@container (min-width: 700px) {
+  [data-theme="retro-desktop"] .rd-icons { flex-direction: column; width: 8rem; padding: 1.6rem 0 0 1rem; gap: 1.5rem; }
+  [data-theme="retro-desktop"] .rd-icons span { flex: none; }
+  [data-theme="retro-desktop"] .rd-icons svg { width: 3.2rem; }
+  [data-theme="retro-desktop"] .rd-clock { display: block; }
+  [data-theme="retro-desktop"] .rd-desk { padding: 2.5rem 9rem 4.6rem; }
+  [data-theme="retro-desktop"] .gs-nav-row { padding-right: 7.4rem; }
+}

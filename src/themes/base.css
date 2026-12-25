@@ -1,0 +1,40 @@
+/* Shared by every theme that has its own layout and artwork (listed in src/themes/index.ts). */
+.gs-skin { container-type: size; }
+.gs-scene, .gs-chrome { position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.gs-scene { z-index: 0; transition: opacity 0.5s ease; }
+.gs-scene[data-off] { opacity: 0; }
+.gs-chrome { z-index: 4; }
+.gs-scene svg, .gs-chrome svg { display: block; overflow: visible; }
+
+/* long pages fade out just above the navigation instead of running underneath it */
+.gs-skin .gs-scroll { scrollbar-width: none; -webkit-mask: linear-gradient(#000 calc(100% - 5.5rem), transparent calc(100% - 3.9rem)); mask: linear-gradient(#000 calc(100% - 5.5rem), transparent calc(100% - 3.9rem)); }
+.gs-skin .gs-scroll::-webkit-scrollbar { display: none; }
+.gs-skin .gs-stack {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; max-width: 42rem; min-height: 100%; margin-inline: auto; padding: 4.25rem 1.5rem 6.5rem; text-align: center;
+}
+.gs-skin .gs-stack.gs-left { align-items: flex-start; text-align: left; }
+.gs-skin .gs-body { opacity: 1; line-height: 1.6; }
+.gs-skin .gs-quote { font-style: normal; }
+.gs-skin .gs-btn { box-shadow: none; }
+.gs-skin .gs-btn svg { flex: none; transition: transform 0.25s ease; }
+.gs-skin .gs-btn:hover { transform: none; }
+.gs-skin .gs-btn:hover svg { transform: translateX(4px); }
+.gs-skin .gs-nav-btn { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.gs-skin :is(.gs-btn, .gs-nav-btn, .gs-dot):focus-visible { outline: 3px solid var(--gs-accent); outline-offset: 3px; }
+
+/* class added by GreetingSite for Hindi and similar scripts */
+.gs-skin .gs-stack .gs-tall { line-height: 1.28; letter-spacing: 0; }
+
+/* thumbnails: the welcome page without its small print, and nothing moves */
+.gs-skin.gs-still .gs-scroll { height: 100%; -webkit-mask: none; mask: none; }
+.gs-still .gs-stack { padding: 1.5rem; }
+.gs-still .gs-body { display: none; }
+.gs-still *, .gs-still *::before, .gs-still *::after,
+.gs-skin[data-motion="off"] *, .gs-skin[data-motion="off"] *::before, .gs-skin[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gs-skin *, .gs-skin *::before, .gs-skin *::after { animation: none !important; transition: none !important; }
+}
+
+/* the owner's own dark background: navigation dots need to be light */
+.gs-skin:not([data-theme="retro-desktop"], [data-theme="neo-brutal"], [data-theme="front-page"], [data-theme="swiss-grid"])[data-bg$="dark"] .gs-dot:not([data-active]) { background: rgba(255, 255, 255, 0.5); }

@@ -1,0 +1,96 @@
+/*
+ * A ready-made page layout for themes that set `kit: true`. A theme tunes it with these variables and only writes extra
+ * rules for what makes it special. Sizes follow the width AND height of the page, so nothing falls off short screens.
+ */
+.gs-kit {
+  --k-top: 4.2rem;                      /* space above and below the content */
+  --k-end: 6.4rem;
+  --k-floor: 0rem;                      /* strip at the bottom that belongs to the artwork; text stays above it */
+  --k-fade-a: 5.5rem;
+  --k-fade-b: 3.9rem;
+  --k-width: 40rem;
+  --k-wide: 46rem;                      /* width and top space on tablets and computers */
+  --k-wide-top: 3.4rem;
+  --k-h: 11.4cqw;                       /* headline size: normal and large, with their limits */
+  --k-h-max: 3.9rem;
+  --k-xl: 14cqw;
+  --k-xl-max: 5.3rem;
+  --k-lh: 1.02;
+  --k-ink: var(--gs-text);              /* text that lies directly on the artwork */
+  --k-h-ink: var(--k-ink);
+  --k-h-shadow: none;
+  --k-panel: var(--gs-surface);         /* cards */
+  --k-line: 0 solid transparent;
+  --k-radius: 1.2rem;
+  --k-shadow: none;
+  --k-tag: var(--gs-accent);            /* the recipient's name */
+  --k-tag-ink: #fff;
+  --k-tag-line: 0 solid transparent;
+  --k-tag-radius: 99px;
+  --k-num: var(--gs-accent);            /* number of a wish */
+  --k-num-ink: #fff;
+  --k-num-radius: 50%;
+  --k-btn-line: 0 solid transparent;
+  --k-btn-radius: 99px;
+  --k-btn-shadow: none;
+  --k-nav: var(--gs-surface);
+  --k-nav-ink: var(--gs-text);
+  --k-dot: color-mix(in srgb, var(--gs-text) 26%, transparent);
+  --k-dot-on: var(--gs-primary);
+  --k-still-top: 2.1rem;                /* thumbnails */
+  --k-still-h: 3.5rem;
+}
+.gs-kit .gs-scroll { height: calc(100% - var(--k-floor)); -webkit-mask: linear-gradient(#000 calc(100% - var(--k-fade-a)), transparent calc(100% - var(--k-fade-b))); mask: linear-gradient(#000 calc(100% - var(--k-fade-a)), transparent calc(100% - var(--k-fade-b))); }
+/* the owner chose a dark background: text without a card turns light. --k-h-dark keeps a headline that has its own outline */
+.gs-kit .gs-scroll[data-bg$="dark"] { --k-ink: var(--gs-own-text, #fff); --k-h-ink: var(--gs-own-text, var(--k-h-dark, #fff)); }
+.gs-kit .gs-stack { max-width: var(--k-width); padding: var(--k-top) 1.25rem var(--k-end); }
+.gs-kit .gs-eyebrow { margin-bottom: 0.65rem; color: var(--k-ink); font-size: calc(1rem * var(--s, 1)); font-weight: 600; letter-spacing: 0; line-height: 1.35; text-transform: none; }
+.gs-kit .gs-h1 { color: var(--k-h-ink); font-size: calc(clamp(1.8rem, min(var(--k-h), 9cqh), var(--k-h-max)) * var(--s, 1)); line-height: var(--k-lh); text-shadow: var(--k-h-shadow); }
+.gs-kit .gs-h1--xl { font-size: calc(clamp(2.1rem, min(var(--k-xl), 10.5cqh), var(--k-xl-max)) * var(--s, 1)); }
+.gs-kit .gs-script { margin-top: 0.9rem; padding: 0.3rem 1.2rem 0.38rem; border: var(--k-tag-line); border-radius: var(--k-tag-radius); background: var(--k-tag); color: var(--k-tag-ink); font-size: calc(clamp(1.35rem, 7cqw, 2.3rem) * var(--s, 1)); line-height: 1.22; }
+.gs-kit :is(.gs-body, .gs-quote) { color: var(--gs-text); font-family: var(--gs-font-b); font-size: calc(clamp(1.02rem, 4.35cqw, 1.16rem) * var(--s, 1)); font-weight: 500; line-height: 1.52; }
+.gs-kit .gs-stack > .gs-body, .gs-kit .gs-card { margin-top: 1.1rem; padding: 1.1rem 1.2rem; border: var(--k-line); border-radius: var(--k-radius); background: var(--k-panel); box-shadow: var(--k-shadow); }
+.gs-kit .gs-sign { color: var(--gs-primary); font-size: calc(clamp(1.15rem, 5.4cqw, 1.6rem) * var(--s, 1)); line-height: 1.22; }
+.gs-kit .gs-stack > .gs-sign { margin-top: 1rem; color: var(--k-ink); }
+.gs-kit .gs-list { gap: 0.6rem; margin-top: 1.1rem; }
+.gs-kit .gs-item { align-items: center; gap: 0.8rem; margin: 0; padding: 0.62rem 1rem 0.62rem 0.68rem; }
+.gs-kit .gs-num { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; margin: 0; border-radius: var(--k-num-radius); background: var(--k-num); color: var(--k-num-ink); font-size: 0.92rem; font-weight: var(--gs-h-weight); line-height: 1; }
+.gs-kit .gs-item-text { font-weight: 600; line-height: 1.32; }
+.gs-kit .gs-photos { gap: 0.8rem; margin-top: 1.2rem; }
+.gs-kit .gs-photo { padding: 0.45rem; border: var(--k-line); border-radius: calc(var(--k-radius) * 0.8); background: var(--k-panel); box-shadow: var(--k-shadow); }
+.gs-kit .gs-photo:nth-child(odd) { rotate: -1.6deg; }
+.gs-kit .gs-photo:nth-child(even) { rotate: 1.4deg; }
+.gs-kit .gs-photo img { border-radius: calc(var(--k-radius) * 0.5); }
+.gs-kit .gs-photo figcaption { color: var(--gs-text); font: 600 0.88rem/1.25 var(--gs-font-b); }
+.gs-kit .gs-btn { margin-top: 1.15rem; padding: 0.82rem 1.5rem; border: var(--k-btn-line); border-radius: var(--k-btn-radius); box-shadow: var(--k-btn-shadow); font-size: calc(1.08rem * var(--s, 1)); font-weight: 700; transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease; }
+.gs-kit .gs-btn:hover { transform: translateY(-2px); }
+.gs-kit .gs-btn:active { transform: translateY(2px); }
+.gs-kit .gs-nav-btn { border: var(--k-btn-line); border-radius: var(--k-btn-radius); background: var(--k-nav); color: var(--k-nav-ink); font-weight: 700; }
+.gs-kit .gs-nav-btn--primary { background: var(--gs-primary); color: var(--gs-on-primary); }
+.gs-kit .gs-dot { background: var(--k-dot); }
+.gs-kit .gs-dot[data-active] { background: var(--k-dot-on); }
+
+@container (min-width: 700px) { .gs-kit:not(.gs-still) .gs-scroll { --k-width: var(--k-wide); --k-top: var(--k-wide-top); } }
+
+.gs-kit.gs-still { --k-floor: 0rem; }
+.gs-kit.gs-still .gs-stack { justify-content: flex-start; padding: var(--k-still-top) 1.5rem 0; }
+.gs-kit.gs-still :is(.gs-eyebrow, .gs-btn) { display: none; }
+.gs-kit.gs-still .gs-h1--xl { font-size: var(--k-still-h); }
+.gs-kit.gs-still .gs-script { margin-top: 0.7rem; font-size: 1.8rem; }
+
+/* movements the artwork can use */
+.kit-eyes { transform-box: fill-box; transform-origin: center; animation: kit-blink 4.8s linear infinite; }
+@keyframes kit-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+@keyframes kit-spin { to { transform: rotate(360deg); } }
+@keyframes kit-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes kit-bob { from { transform: translateY(4px); } to { transform: translateY(-6px); } }
+@keyframes kit-drift { from { transform: translateX(-3cqw); } to { transform: translateX(8cqw); } }
+@keyframes kit-breathe { 50% { transform: scale(1.03, 0.965); } }
+@keyframes kit-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes kit-flicker { 0%, 100% { transform: scale(1); } 30% { transform: scale(0.9, 1.1) skewX(-4deg); } 65% { transform: scale(1.06, 0.93) skewX(4deg); } }
+@keyframes kit-rise { from { opacity: 0; transform: translateY(0) scale(0.6); } 25% { opacity: 0.9; } to { opacity: 0; transform: translate(6px, -46px) scale(1.4); } }
+/* the same hop twice: switching between the two names restarts it on every page */
+@keyframes kit-hop-a { 0%, 100% { transform: none; } 18% { transform: scale(1.12, 0.84); } 48% { transform: translateY(-32%) scale(0.94, 1.08); } 78% { transform: scale(1.1, 0.88); } }
+@keyframes kit-hop-b { 0%, 100% { transform: none; } 18% { transform: scale(1.12, 0.84); } 48% { transform: translateY(-32%) scale(0.94, 1.08); } 78% { transform: scale(1.1, 0.88); } }
+[data-hop="0"] .kit-hop { transform-origin: 50% 100%; animation: kit-hop-a 0.75s cubic-bezier(0.3, 0, 0.4, 1) both, kit-breathe 2.9s ease-in-out 1.4s infinite; animation-delay: var(--hop, 0s), 1.4s; }
+[data-hop="1"] .kit-hop { transform-origin: 50% 100%; animation: kit-hop-b 0.75s cubic-bezier(0.3, 0, 0.4, 1) both, kit-breathe 2.9s ease-in-out 1.4s infinite; animation-delay: var(--hop, 0s), 1.4s; }

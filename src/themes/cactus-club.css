@@ -1,0 +1,16 @@
+[data-theme="cactus-club"] { --k-floor: max(12.4rem, 23cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-xl: 17.5cqw; --k-xl-max: 6.4rem; --k-h: 14cqw; --k-h-max: 4.8rem; --k-lh: 0.94; --k-shadow: 0 5px 0 #eec48c; --k-radius: 1rem; --k-tag: #3f8a63; --k-num: #d2603a; --k-btn-shadow: 0 5px 0 #8f3a1f; }
+[data-theme="cactus-club"] .cc { position: absolute; inset: 0; }
+[data-theme="cactus-club"] .cc-sun { position: absolute; top: -7cqmin; right: -7cqmin; width: 40cqmin; height: 40cqmin; }
+[data-theme="cactus-club"] .cc-sun::before { content: ""; position: absolute; inset: -32%; border-radius: 50%; background: repeating-conic-gradient(#ffcf4a 0 9deg, transparent 9deg 22.5deg); -webkit-mask: radial-gradient(circle, transparent 40%, #000 40.5% 66%, transparent 66.5%); mask: radial-gradient(circle, transparent 40%, #000 40.5% 66%, transparent 66.5%); animation: kit-spin 40s linear infinite; }
+[data-theme="cactus-club"] .cc-sun i { position: absolute; inset: 0; border-radius: 50%; background: #ffc23a; }
+[data-theme="cactus-club"] .cc-shelf { position: absolute; inset: auto 0 0; height: 4.8rem; border-top: 0.85rem solid #b9713f; background: linear-gradient(rgba(120, 66, 30, 0.22), transparent 1rem), #f7d3a2; }
+[data-theme="cactus-club"] .cc-row { position: absolute; left: 50%; bottom: 4.6rem; display: flex; align-items: flex-end; justify-content: space-between; width: min(94%, 27rem); transform: translateX(-50%); }
+[data-theme="cactus-club"] .cc-dance { transform-box: view-box; transform-origin: 40px 88px; animation: cc-dance 1.15s ease-in-out infinite alternate; }
+@keyframes cc-dance { from { transform: rotate(-6deg) skewX(3deg); } to { transform: rotate(6deg) skewX(-3deg); } }
+[data-theme="cactus-club"] .cc-flower { transform-box: fill-box; transform-origin: center; }
+[data-theme="cactus-club"] [data-hop="0"] .cc-flower { animation: cc-open-a 1s cubic-bezier(0.2, 1.6, 0.4, 1) 0.4s backwards; }
+[data-theme="cactus-club"] [data-hop="1"] .cc-flower { animation: cc-open-b 1s cubic-bezier(0.2, 1.6, 0.4, 1) 0.4s backwards; }
+@keyframes cc-open-a { from { transform: scale(0) rotate(-120deg); } }
+@keyframes cc-open-b { from { transform: scale(0) rotate(-120deg); } }
+[data-theme="cactus-club"].gs-still { --k-still-top: 2.3rem; --k-still-h: 4.6rem; }
+[data-theme="cactus-club"].gs-still .cc-row { bottom: 1.2rem; width: 25rem; } [data-theme="cactus-club"].gs-still .cc-shelf { height: 1.5rem; }

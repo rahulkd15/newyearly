@@ -1,0 +1,11 @@
+[data-theme="rangoli"] { --k-floor: 8.9rem; --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: max(5.4rem, 18cqh); --k-wide-top: 4.8rem; --k-xl: 14.6cqw; --k-line: 3px dotted #c81e5b; --k-radius: 1.1rem; --k-tag: #e07b00; --k-num: #c81e5b; --k-h-ink: #c81e5b; --k-btn-shadow: 0 5px 0 #86103a; }
+[data-theme="rangoli"] .rg { position: absolute; inset: 0; }
+[data-theme="rangoli"] .rg-art { position: absolute; overflow: visible; transition: transform 1.8s cubic-bezier(0.35, 0, 0.2, 1); }
+[data-theme="rangoli"] .rg-a { width: 62cqmin; top: calc(5cqh - 31cqmin); right: -33cqmin; max-width: none; } [data-theme="rangoli"] .rg-b { width: 78cqmin; bottom: calc(5cqh - 39cqmin); left: -40cqmin; }
+[data-theme="rangoli"] .rg-spin { width: 100%; animation: kit-spin 90s linear infinite; }
+[data-theme="rangoli"] .rg-petal { transform-origin: 0 0; animation: rg-bloom 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; } @keyframes rg-bloom { from { transform: scale(0); } }
+[data-theme="rangoli"] .rg-toran { position: absolute; top: 0; left: 0; width: 100%; height: 4rem; } [data-theme="rangoli"] .rg-leaf { transform-box: fill-box; transform-origin: 50% 0; animation: kit-sway 2.6s ease-in-out infinite alternate; }
+[data-theme="rangoli"] .rg-diya { position: absolute; bottom: 4.2rem; width: 4.3rem; } [data-theme="rangoli"] .rg-d1 { right: 5cqw; } [data-theme="rangoli"] .rg-d2 { right: calc(5cqw + 4.9rem); width: 3.4rem; } [data-theme="rangoli"] .rg-d3 { right: calc(5cqw + 8.9rem); width: 2.8rem; }
+[data-theme="rangoli"] .rg-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: kit-flicker 0.9s ease-in-out infinite; } [data-theme="rangoli"] .rg-glow { transform-box: fill-box; transform-origin: center; animation: kit-breathe 1.2s ease-in-out infinite; }
+[data-theme="rangoli"].gs-still { --k-still-top: 6.2rem; --k-still-h: 3.5rem; } [data-theme="rangoli"].gs-still .rg-diya { bottom: 1rem; } [data-theme="rangoli"].gs-still .rg-a { top: -8.4rem; right: -9.6rem; width: 20rem; } [data-theme="rangoli"].gs-still .rg-b { bottom: -10rem; left: -8rem; width: 23rem; }
+@container (min-width: 700px) { [data-theme="rangoli"]:not(.gs-still) .rg-a { width: 84cqmin; top: -36cqmin; right: -36cqmin; } [data-theme="rangoli"]:not(.gs-still) .rg-b { width: 96cqmin; bottom: -44cqmin; left: -44cqmin; } }

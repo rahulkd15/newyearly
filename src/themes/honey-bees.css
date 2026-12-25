@@ -1,0 +1,25 @@
+[data-theme="honey-bees"] { --k-floor: max(11.4rem, 21cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: max(4.6rem, 14cqh); --k-xl: 14.5cqw; --k-line: 2.5px solid #4d3012; --k-radius: 1.2rem; --k-tag: #c96a0a; --k-num: #ffc23a; --k-num-ink: #4d3012; --k-num-radius: 0; --k-btn-line: 2.5px solid #4d3012; --k-btn-shadow: 0 5px 0 #4d3012; }
+[data-theme="honey-bees"] .hb { position: absolute; inset: 0; }
+[data-theme="honey-bees"] .hb-comb { position: absolute; width: 44cqmin; max-width: 19rem; overflow: visible; }
+[data-theme="honey-bees"] .hb-comb-a { top: -0.4rem; left: -0.6rem; } [data-theme="honey-bees"] .hb-comb-b { top: -0.4rem; right: -1.1rem; width: 36cqmin; }
+[data-theme="honey-bees"] .hb-drip { position: absolute; top: 0; left: 42cqw; width: 23cqmin; max-width: 9rem; }
+[data-theme="honey-bees"] .hb-drip { transform-origin: 50% 0; animation: sm-ooze 5s ease-in-out infinite alternate; }
+@keyframes sm-ooze { from { transform: scaleY(0.9); } to { transform: scaleY(1.07); } }
+[data-theme="honey-bees"] .hb-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-theme="honey-bees"] .hb-bee { position: absolute; top: 0; left: 0; width: 15cqmin; max-width: 6rem; }
+[data-theme="honey-bees"] .hb-bee-a { animation: hb-fly-a 17s ease-in-out infinite; } [data-theme="honey-bees"] .hb-bee-b { width: 12cqmin; animation: hb-fly-b 21s ease-in-out infinite; } [data-theme="honey-bees"] .hb-bee-c { width: 10cqmin; animation: hb-fly-c 14s ease-in-out infinite; }
+@keyframes hb-fly-a { 0%, 100% { transform: translate(-16cqw, 20cqh); } 20% { transform: translate(8cqw, 12cqh) rotate(-10deg); } 40% { transform: translate(38cqw, 17cqh) rotate(8deg); } 60% { transform: translate(74cqw, 11cqh) rotate(-6deg); } 80% { transform: translate(108cqw, 26cqh); } 81% { opacity: 0; } 99% { transform: translate(-16cqw, 20cqh); opacity: 0; } }
+@keyframes hb-fly-b { 0%, 100% { transform: translate(104cqw, 62cqh) scaleX(-1); } 30% { transform: translate(78cqw, 70cqh) scaleX(-1) rotate(8deg); } 55% { transform: translate(30cqw, 73cqh) scaleX(-1) rotate(-8deg); } 80% { transform: translate(-16cqw, 66cqh) scaleX(-1); } 81% { opacity: 0; } 99% { opacity: 0; transform: translate(104cqw, 62cqh) scaleX(-1); } }
+@keyframes hb-fly-c { 0%, 100% { transform: translate(84cqw, 40cqh); } 25% { transform: translate(88cqw, 34cqh) rotate(-12deg); } 50% { transform: translate(82cqw, 30cqh) rotate(6deg); } 75% { transform: translate(86cqw, 37cqh) rotate(10deg); } }
+[data-theme="honey-bees"] .hb-bee svg { animation: kit-bob 0.9s ease-in-out infinite alternate; }
+[data-theme="honey-bees"] .hb-wing { transform-box: fill-box; transform-origin: 50% 100%; animation: hb-buzz 0.09s linear infinite alternate; }
+@keyframes hb-buzz { from { scale: 1 1; } to { scale: 0.72 0.94; } }
+[data-theme="honey-bees"] .hb-meadow { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--k-floor) + 0.6rem); }
+[data-theme="honey-bees"] .hb-stem { transform-box: fill-box; transform-origin: 50% 100%; animation: kit-sway 3s ease-in-out infinite alternate; }
+[data-theme="honey-bees"] .gs-num { height: 2.5rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+[data-theme="honey-bees"] .gs-photo { padding: 0; border: 0; border-radius: 0; background: none; rotate: 0deg !important; }
+[data-theme="honey-bees"] .gs-photo img { aspect-ratio: 0.88; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+[data-theme="honey-bees"] .gs-photo figcaption { width: fit-content; margin: -0.8rem auto 0; padding: 0.2rem 0.8rem 0.25rem; border: 2.5px solid #4d3012; border-radius: 99px; background: #fffdf4; position: relative; }
+@container (max-width: 699px) { [data-theme="honey-bees"] .hb-side { display: none; } }
+[data-theme="honey-bees"].gs-still { --k-still-top: 6.4rem; } [data-theme="honey-bees"].gs-still .hb-meadow { height: 9.5rem; }
+[data-theme="honey-bees"].gs-still .hb-bee-a { transform: translate(29.4rem, 10.6rem); width: 4.6rem; } [data-theme="honey-bees"].gs-still .hb-bee-b { transform: translate(3rem, 12rem) scaleX(-1); width: 4.4rem; } [data-theme="honey-bees"].gs-still .hb-bee-c { display: none; }

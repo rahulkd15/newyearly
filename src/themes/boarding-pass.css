@@ -1,0 +1,85 @@
+[data-theme="boarding-pass"] .bp-sky { position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(255, 255, 255, 0.55)); }
+[data-theme="boarding-pass"] .bp-cloud { position: absolute; width: 52cqmin; transition: transform 1.2s cubic-bezier(0.3, 0.7, 0.2, 1); animation: bp-float 16s ease-in-out infinite alternate; }
+[data-theme="boarding-pass"] .bp-cloud-a { top: 1.5cqh; left: -14cqw; transform: translateX(calc(var(--i) * -3cqw)); }
+[data-theme="boarding-pass"] .bp-cloud-b { top: 38cqh; right: -26cqw; width: 66cqmin; transform: translateX(calc(var(--i) * -5cqw)); animation-duration: 21s; }
+[data-theme="boarding-pass"] .bp-cloud-c { bottom: -2cqh; left: -10cqw; width: 78cqmin; transform: translateX(calc(var(--i) * -2cqw)); animation-duration: 25s; }
+@keyframes bp-float { from { margin-left: 0; } to { margin-left: 5cqw; } }
+
+[data-theme="boarding-pass"] .bp-wrap { display: grid; align-items: center; min-height: 100%; padding: 2.7rem 0.95rem 5.9rem; }
+[data-theme="boarding-pass"] .bp-ticket { width: 100%; max-width: 30rem; margin-inline: auto; filter: drop-shadow(0 16px 20px rgba(19, 40, 74, 0.24)); }
+/* round bites where the ticket tears */
+[data-theme="boarding-pass"] :is(.bp-top, .bp-main) { --r: 0.7rem; background: var(--gs-surface); }
+[data-theme="boarding-pass"] .bp-top { border-radius: 1.2rem 1.2rem 0 0; -webkit-mask: radial-gradient(circle var(--r) at 0 100%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 100%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--r) at 0 100%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 100%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat; overflow: hidden; }
+[data-theme="boarding-pass"] .bp-main { position: relative; margin-top: -0.5px; border-radius: 0 0 1.2rem 1.2rem; -webkit-mask: radial-gradient(circle var(--r) at 0 0, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, transparent 97%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--r) at 0 0, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, transparent 97%, #000) 100% 0 / 51% 100% no-repeat; }
+[data-theme="boarding-pass"] .bp-main::before { content: ""; position: absolute; top: -1px; left: 1.2rem; right: 1.2rem; border-top: 2px dashed rgba(19, 40, 74, 0.28); }
+[data-theme="boarding-pass"] .bp-head { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.2rem; background: var(--gs-accent); color: #fff; font: 700 1.05rem/1 var(--gs-font-h); letter-spacing: 0.01em; }
+[data-theme="boarding-pass"] .bp-head span { display: flex; align-items: center; gap: 0.4rem; }
+[data-theme="boarding-pass"] .bp-head svg { width: 1.15rem; }
+[data-theme="boarding-pass"] .bp-head b { font-weight: 500; opacity: 0.85; }
+[data-theme="boarding-pass"] .bp-route { display: flex; align-items: center; gap: 0.9rem; padding: 0.95rem 1.2rem 0.55rem; }
+[data-theme="boarding-pass"] .bp-route strong { font: 800 clamp(2.7rem, 13cqw, 3.7rem)/0.85 var(--gs-font-h); letter-spacing: -0.015em; }
+[data-theme="boarding-pass"] .bp-route strong:last-child { color: var(--gs-primary); }
+[data-theme="boarding-pass"] .bp-path { position: relative; flex: 1; height: 1.6rem; background: radial-gradient(circle, rgba(19, 40, 74, 0.42) 1.5px, transparent 1.9px) 0 50% / 9px 9px repeat-x; }
+[data-theme="boarding-pass"] .bp-path svg { position: absolute; top: 0; left: calc((100% - 1.6rem) * var(--to)); width: 1.6rem; background: var(--gs-surface); color: var(--gs-primary); animation: bp-go 1.4s cubic-bezier(0.5, 0, 0.2, 1) 0.35s backwards; }
+@keyframes bp-go { from { left: calc((100% - 1.6rem) * var(--from)); } }
+[data-theme="boarding-pass"] .bp-facts { display: flex; justify-content: space-between; gap: 0.7rem; margin: 0; padding: 0.4rem 1.2rem 1.05rem; }
+[data-theme="boarding-pass"] .bp-facts > div { min-width: 0; }
+[data-theme="boarding-pass"] :is(.bp-facts dt) { color: var(--gs-muted); font: 500 0.78rem/1.2 var(--gs-font-b); }
+[data-theme="boarding-pass"] .bp-facts dd { overflow: hidden; margin: 0.15rem 0 0; font: 700 0.95rem/1.2 var(--gs-font-s); letter-spacing: -0.03em; text-overflow: ellipsis; white-space: nowrap; }
+[data-theme="boarding-pass"] .bp-code { padding: 0 1.2rem 1.1rem; }
+[data-theme="boarding-pass"] .bp-top .bp-code { display: none; }
+[data-theme="boarding-pass"] .bp-bars { width: 100%; height: 2.1rem; fill: var(--gs-text); }
+
+[data-theme="boarding-pass"] .gs-stack { align-items: stretch; min-height: 0; padding: 1.35rem 1.2rem 1.2rem; text-align: left; }
+[data-theme="boarding-pass"] .gs-stack:not(.gs-left) { text-align: center; }
+[data-theme="boarding-pass"] .gs-eyebrow { margin-bottom: 0.5rem; color: var(--gs-muted); font-size: calc(0.98rem * var(--s, 1)); letter-spacing: -0.005em; text-transform: none; }
+[data-theme="boarding-pass"] .gs-h1 { font-size: calc(clamp(2.4rem, 12.5cqw, 3.8rem) * var(--s, 1)); line-height: 0.9; }
+[data-theme="boarding-pass"] .gs-h1--xl { font-size: calc(clamp(3rem, 16cqw, 5rem) * var(--s, 1)); line-height: 0.86; }
+[data-theme="boarding-pass"] .gs-script { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1rem; padding: 0.65rem 0.9rem; border-radius: 0.7rem; background: #e9f1f8; color: var(--gs-text); font-size: calc(clamp(1.15rem, 5.6cqw, 1.6rem) * var(--s, 1)); font-weight: 700; letter-spacing: -0.04em; line-height: 1.2; text-align: right; }
+[data-theme="boarding-pass"] .gs-script::before { content: "Passenger"; color: var(--gs-muted); font: 500 0.88rem/1.2 var(--gs-font-b); letter-spacing: 0; }
+[data-theme="boarding-pass"] :is(.gs-body, .gs-quote) { font-family: var(--gs-font-b); font-size: calc(clamp(1rem, 4.2cqw, 1.1rem) * var(--s, 1)); line-height: 1.55; }
+[data-theme="boarding-pass"] .gs-body { margin-top: 1rem; }
+[data-theme="boarding-pass"] .gs-card { margin-top: 0.9rem; padding: 0; border: 0; background: none; }
+[data-theme="boarding-pass"] .gs-sign { margin-top: 1rem; font-size: calc(clamp(1.05rem, 4.8cqw, 1.3rem) * var(--s, 1)); font-weight: 700; letter-spacing: -0.045em; line-height: 1.3; }
+/* wishes become the stops of the journey */
+[data-theme="boarding-pass"] .gs-list { display: block; margin-top: 1.1rem; }
+[data-theme="boarding-pass"] .gs-item { position: relative; gap: 0.9rem; margin: 0; padding: 0 0 1.05rem; border: 0; border-radius: 0; background: none; }
+[data-theme="boarding-pass"] .gs-item:not(:last-child)::before { content: ""; position: absolute; top: 1.4rem; bottom: 0; left: 0.86rem; border-left: 2px dotted rgba(19, 40, 74, 0.35); }
+[data-theme="boarding-pass"] .gs-item:last-child { padding-bottom: 0.2rem; }
+[data-theme="boarding-pass"] .gs-num { display: grid; flex: none; place-items: center; width: 1.8rem; height: 1.8rem; margin: 0; border-radius: 50%; background: var(--gs-accent); color: #fff; font: 700 0.72rem/1 var(--gs-font-s); letter-spacing: -0.04em; }
+[data-theme="boarding-pass"] .gs-item:last-child .gs-num { background: var(--gs-primary); }
+[data-theme="boarding-pass"] .gs-item-text { padding-top: 0.12rem; font-weight: 500; line-height: 1.4; }
+[data-theme="boarding-pass"] .gs-photos { gap: 0.6rem; margin-top: 1rem; }
+[data-theme="boarding-pass"] .gs-photo { padding: 0; border-radius: 0.7rem; background: none; box-shadow: none; }
+[data-theme="boarding-pass"] .gs-photo img { border-radius: 0.7rem; }
+[data-theme="boarding-pass"] .gs-photo figcaption { color: var(--gs-muted); font: 500 0.82rem/1.3 var(--gs-font-b); }
+[data-theme="boarding-pass"] .gs-btn { justify-content: space-between; margin-top: 1.2rem; padding: 0.9rem 1.2rem; border-radius: 0.8rem; font: 700 calc(1.4rem * var(--s, 1))/1.1 var(--gs-font-h); letter-spacing: 0; transition: background-color 0.2s ease; }
+[data-theme="boarding-pass"] .gs-btn:hover { background: var(--gs-accent); }
+[data-theme="boarding-pass"] .gs-nav-btn { border: 0; background: var(--gs-surface); box-shadow: 0 6px 12px -6px rgba(19, 40, 74, 0.5); font-weight: 600; }
+[data-theme="boarding-pass"] .gs-nav-btn--primary { background: var(--gs-accent); color: #fff; }
+[data-theme="boarding-pass"] .gs-dot { background: rgba(19, 40, 74, 0.26); }
+[data-theme="boarding-pass"] .gs-dot[data-active] { background: var(--gs-primary); }
+
+/* wide screens: the ticket lies down, stub on the left */
+@container (min-width: 520px) {
+  [data-theme="boarding-pass"] .bp-ticket { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); max-width: 56rem; }
+  [data-theme="boarding-pass"] .bp-top { display: flex; flex-direction: column; border-radius: 1.2rem 0 0 1.2rem; -webkit-mask: radial-gradient(circle var(--r) at 100% 0, transparent 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--r) at 100% 100%, transparent 97%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle var(--r) at 100% 0, transparent 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--r) at 100% 100%, transparent 97%, #000) 0 100% / 100% 51% no-repeat; }
+  [data-theme="boarding-pass"] .bp-main { display: flex; flex-direction: column; justify-content: center; margin: 0 0 0 -0.5px; border-radius: 0 1.2rem 1.2rem 0; -webkit-mask: radial-gradient(circle var(--r) at 0 0, transparent 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--r) at 0 100%, transparent 97%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle var(--r) at 0 0, transparent 97%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--r) at 0 100%, transparent 97%, #000) 0 100% / 100% 51% no-repeat; }
+  [data-theme="boarding-pass"] .bp-main::before { top: 1.2rem; right: auto; bottom: 1.2rem; left: -1px; border-top: 0; border-left: 2px dashed rgba(19, 40, 74, 0.28); }
+  [data-theme="boarding-pass"] .bp-route { padding-top: 1.5rem; }
+  [data-theme="boarding-pass"] .bp-route strong { font-size: 3.1rem; }
+  [data-theme="boarding-pass"] .bp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 0.7rem; padding-block: 0.8rem 1.4rem; }
+  [data-theme="boarding-pass"] .bp-facts dd { font-size: 1.15rem; }
+  [data-theme="boarding-pass"] .bp-main .bp-code { display: none; }
+  [data-theme="boarding-pass"] .bp-top .bp-code { display: block; margin-top: auto; }
+  [data-theme="boarding-pass"] .gs-stack { padding: 2rem 2.2rem; }
+}
+[data-theme="boarding-pass"].gs-still .bp-wrap { padding: 1.4rem; }
+[data-theme="boarding-pass"].gs-still .bp-ticket { grid-template-columns: 12.6rem minmax(0, 1fr); }
+[data-theme="boarding-pass"].gs-still .bp-head b { display: none; }
+[data-theme="boarding-pass"].gs-still .bp-route { gap: 0.4rem; padding-inline: 1rem; }
+[data-theme="boarding-pass"].gs-still .bp-route strong { font-size: 2.3rem; }
+[data-theme="boarding-pass"].gs-still .gs-stack { padding: 1.5rem 1.4rem; }
+[data-theme="boarding-pass"].gs-still .gs-eyebrow { display: none; }
+[data-theme="boarding-pass"].gs-still .gs-h1--xl { font-size: 3.9rem; }
+[data-theme="boarding-pass"].gs-still .gs-btn { font-size: 1.15rem; }

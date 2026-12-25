@@ -1,0 +1,13 @@
+[data-theme="kite-festival"] { --k-floor: max(11.4rem, 21cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-xl: 14.5cqw; --k-h-ink: #fff; --k-h-shadow: 3px 0 #173a63, -3px 0 #173a63, 0 3px #173a63, 0 -3px #173a63, 2px 2px #173a63, -2px 2px #173a63, 2px -2px #173a63, -2px -2px #173a63, 0 6px 0 #173a63; --k-shadow: 0 10px 20px -10px rgba(23, 58, 99, 0.45); --k-tag: #e8366f; --k-num: #f08a1d; --k-radius: 1.3rem; --k-dot: rgba(23, 58, 99, 0.3); }
+[data-theme="kite-festival"] .kf { position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(255, 255, 255, 0.55)); }
+[data-theme="kite-festival"] .kf-spot { position: absolute; top: 0; left: 0; max-width: 11rem; transition: transform 1.5s cubic-bezier(0.35, 1.25, 0.5, 1); }
+[data-theme="kite-festival"] .kf-kite { transform-origin: 50% 90%; filter: drop-shadow(0 3px 3px rgba(23, 58, 99, 0.2)); animation: kf-fly 4.4s ease-in-out infinite alternate; }
+@keyframes kf-fly { from { transform: rotate(-8deg) translate(-3px, 5px); } to { transform: rotate(9deg) translate(4px, -7px); } }
+[data-theme="kite-festival"] .kf-roofs { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--k-floor); }
+/* the name flies like a paper streamer */
+[data-theme="kite-festival"] .gs-script { padding: 0.28rem 1.9rem 0.36rem; border-radius: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 50%, 100% 100%, 0 100%, 0.8rem 50%); }
+[data-theme="kite-festival"] .gs-num { border-radius: 0.35rem; font-size: 0.8rem; rotate: 45deg; width: 1.9rem; height: 1.9rem; margin: 0 0.3rem; font-family: var(--gs-font-b); font-weight: 700; }
+[data-theme="kite-festival"] .gs-item:nth-child(3n + 2) .gs-num { background: #26a07a; }
+[data-theme="kite-festival"] .gs-item:nth-child(3n) .gs-num { background: #7c5cd6; }
+[data-theme="kite-festival"].gs-still { --k-floor: 0rem; --k-still-top: 5.2rem; }
+[data-theme="kite-festival"].gs-still .kf-roofs { height: 9.2rem; }

@@ -1,0 +1,31 @@
+[data-theme="fun-fair"] { --k-floor: max(12.4rem, 24cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-xl: 11.6cqw; --k-xl-max: 3.5rem; --k-h: 9.6cqw; --k-h-max: 3.2rem; --k-lh: 1.04; --k-wide: 38rem; --k-wide-top: 4.6rem; --k-shadow: 0 8px 0 -2px rgba(100, 32, 47, 0.16); --k-tag: #1f8a84; --k-tag-radius: 0.5rem; --k-num: #cf2f3c; --k-dot: rgba(255, 255, 255, 0.5); --k-dot-on: #ffcf4a; --k-radius: 0.9rem; }
+[data-theme="fun-fair"] .ff { position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(255, 196, 150, 0.45)); }
+[data-theme="fun-fair"] .ff-bunting { position: absolute; top: 0.4rem; left: 0; width: 100%; height: 4.4rem; }
+[data-theme="fun-fair"] .ff-pennant { transform-box: fill-box; transform-origin: 50% 0; animation: ff-wave 1.9s ease-in-out infinite alternate; }
+@keyframes ff-wave { from { transform: skewX(-9deg); } to { transform: skewX(9deg); } }
+[data-theme="fun-fair"] .ff-ferris { position: absolute; --w: min(60cqw, 36cqh, 25rem); right: -6cqw; bottom: 2.6rem; width: var(--w); }
+[data-theme="fun-fair"] .ff-push { position: absolute; top: 0; left: 0; width: 100%; } [data-theme="fun-fair"] .ff-seat { position: absolute; width: 0; height: 0; }
+[data-theme="fun-fair"] :is(.ff-push, .ff-level) { transition: transform 2s cubic-bezier(0.35, 0, 0.2, 1); }
+[data-theme="fun-fair"] .ff-wheel { animation: kit-spin 46s linear infinite; }
+[data-theme="fun-fair"] .ff-level { width: 0; height: 0; }
+[data-theme="fun-fair"] .ff-cabin { width: calc(var(--w) * 0.137); margin-left: calc(var(--w) * -0.0685); transform-origin: 50% 0; animation: kit-spin 46s linear infinite reverse; }
+[data-theme="fun-fair"] .ff-tent { position: absolute; bottom: 3.2rem; width: 27cqmin; max-width: 11rem; }
+[data-theme="fun-fair"] .ff-tent-a { left: 2cqw; width: 31cqmin; }
+[data-theme="fun-fair"] .ff-tent-b { left: 28cqw; }
+[data-theme="fun-fair"] .ff-flag { transform-box: fill-box; transform-origin: 0 50%; animation: lo-wag 0.7s ease-in-out infinite alternate; }
+@keyframes lo-wag { from { transform: scaleX(0.75); } to { transform: scaleX(1.12); } }
+[data-theme="fun-fair"] .ff-ground { position: absolute; left: 0; bottom: 0; width: 100%; height: 4.9rem; }
+/* headline on a sign with chasing bulbs */
+[data-theme="fun-fair"] .gs-h1 { position: relative; padding: 1.15rem 1.15rem 1.1rem; border-radius: 1.1rem; background: #cf2f3c; box-shadow: 0 7px 0 #8f1c2a; color: #fff6e4; }
+[data-theme="fun-fair"] .gs-h1::before, [data-theme="fun-fair"] .gs-h1::after { content: ""; position: absolute; inset: 0.3rem; border: 6px dotted #ffdf7a; border-radius: 0.85rem; pointer-events: none; animation: ff-bulbs 0.9s steps(1) infinite; }
+[data-theme="fun-fair"] .gs-h1::after { border-color: #ff9d5c; animation-delay: 0.45s; }
+@keyframes ff-bulbs { 50% { opacity: 0; } }
+[data-theme="fun-fair"] .gs-script { position: relative; z-index: 1; margin-top: -0.35rem; border: 3px solid #fff6e4; }
+/* an admission ticket */
+[data-theme="fun-fair"] .gs-stack > .gs-body, [data-theme="fun-fair"] .gs-stack > .gs-card { padding-inline: 1.7rem; border-radius: 0.4rem; -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) 0 0 / 51% 22px repeat-y, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) 100% 0 / 51% 22px repeat-y; mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) 0 0 / 51% 22px repeat-y, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) 100% 0 / 51% 22px repeat-y; }
+[data-theme="fun-fair"].gs-still { --k-still-top: 4.6rem; --k-still-h: 2.9rem; }
+[data-theme="fun-fair"].gs-still .ff-ferris { --w: 15rem; right: -3rem; bottom: 0.4rem; }
+[data-theme="fun-fair"].gs-still .ff-tent { bottom: 1.2rem; width: 8.4rem; }
+[data-theme="fun-fair"].gs-still .ff-tent-a { left: 1rem; } [data-theme="fun-fair"].gs-still .ff-tent-b { left: 10rem; width: 7rem; }
+[data-theme="fun-fair"].gs-still .ff-ground { height: 2.8rem; }
+@container (min-width: 700px) { [data-theme="fun-fair"]:not(.gs-still) .ff-ferris { --w: min(25cqw, 56cqh); right: 2cqw; } [data-theme="fun-fair"]:not(.gs-still) .gs-scroll { --k-floor: 8rem; } [data-theme="fun-fair"]:not(.gs-still) .ff-tent-a { left: 4cqw; } [data-theme="fun-fair"]:not(.gs-still) .ff-tent-b { left: 17cqw; width: 22cqmin; } }

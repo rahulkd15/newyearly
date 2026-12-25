@@ -1,0 +1,24 @@
+[data-theme="toy-train"] { --train: min(20.5rem, 84cqw); --k-floor: calc(8.7rem + var(--train) * 0.22); --k-top: min(4.2rem, 8.5cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-xl: 15cqw; --k-shadow: 0 10px 18px -10px rgba(32, 66, 60, 0.5); --k-num: #2f7d6b; --k-dot: rgba(255, 255, 255, 0.4); --k-dot-on: #ffd34d; --k-radius: 1rem; }
+[data-theme="toy-train"] .tt { position: absolute; inset: 0; }
+[data-theme="toy-train"] .tt-sun { position: absolute; top: 9cqh; right: 12cqw; width: 17cqmin; height: 17cqmin; border-radius: 50%; background: #fff3c2; box-shadow: 0 0 0 3cqmin rgba(255, 243, 194, 0.45); }
+[data-theme="toy-train"] .tt-cloud { position: absolute; width: 26cqmin; max-width: 12rem; animation: kit-drift 24s ease-in-out infinite alternate; }
+[data-theme="toy-train"] .tt-cloud-a { top: 5cqh; left: -3cqw; }
+[data-theme="toy-train"] .tt-cloud-b { top: 27cqh; right: -5cqw; width: 20cqmin; animation-duration: 33s; animation-direction: alternate-reverse; }
+[data-theme="toy-train"] .tt-hill { position: absolute; left: 0; bottom: 0; width: 116%; transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1); }
+[data-theme="toy-train"] .tt-bridge { position: absolute; left: 0; bottom: 3rem; height: 6rem; }
+[data-theme="toy-train"] .tt-train { position: absolute; left: 0; bottom: 8.6rem; width: var(--train); transform: translateX(calc(var(--p) * (100cqw - var(--train) * 0.88) - 1.6rem)); transition: transform 2.4s cubic-bezier(0.45, 0.05, 0.2, 1); }
+[data-theme="toy-train"] .tt-wheel { transform-box: fill-box; transform-origin: center; animation: kit-spin 2.4s linear infinite; }
+[data-theme="toy-train"] .tt-puff { transform-box: fill-box; transform-origin: center; animation: tt-puff 2.1s ease-out infinite; }
+@keyframes tt-puff { from { opacity: 0.95; transform: scale(0.45); } to { opacity: 0; transform: translate(-34px, -30px) scale(1.7); } }
+[data-theme="toy-train"] .tt-front { position: absolute; left: 0; bottom: 0; width: 100%; height: 5.4rem; }
+[data-theme="toy-train"] .gs-h1 { --k-h-shadow: 0 2px 0 rgba(255, 255, 255, 0.7); }
+/* the yellow name board of an Indian railway station */
+[data-theme="toy-train"] .gs-script { position: relative; margin-bottom: 1.05rem; padding: 0.35rem 1.3rem 0.4rem; border: 3px solid #1d1d1b; border-radius: 0.3rem; background: #ffd21f; color: #1d1d1b; letter-spacing: 0.03em; }
+[data-theme="toy-train"] .gs-script::before, [data-theme="toy-train"] .gs-script::after { content: ""; position: absolute; top: 100%; width: 0.45rem; height: 1.15rem; background: #1d1d1b; }
+[data-theme="toy-train"] .gs-script::before { left: 16%; }
+[data-theme="toy-train"] .gs-script::after { right: 16%; }
+[data-theme="toy-train"] .gs-script + .gs-body { margin-top: 0; }
+[data-theme="toy-train"].gs-still .tt-front { height: 2rem; }
+[data-theme="toy-train"].gs-still .tt-bridge { bottom: 0; }
+[data-theme="toy-train"].gs-still .tt-train { bottom: 5.6rem; width: 25rem; transform: translateX(3rem); }
+@container (min-width: 700px) { [data-theme="toy-train"]:not(.gs-still) .tt-train { width: 24rem; transform: translateX(calc(var(--p) * (100cqw - 26rem) + 1rem)); } }

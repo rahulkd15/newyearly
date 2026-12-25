@@ -1,0 +1,13 @@
+[data-theme="strawberry-milk"] { --k-floor: calc(4.4rem + min(80cqw, 21rem) * 0.37); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: min(6.2rem, 13cqh); --k-wide-top: 6.4rem; --k-xl: 16cqw; --k-xl-max: 5.6rem; --k-h: 12.6cqw; --k-lh: 0.98; --k-h-ink: #dc3558; --k-h-dark: #dc3558; --k-h-shadow: 3px 0 #fffdfb, -3px 0 #fffdfb, 0 3px #fffdfb, 0 -3px #fffdfb, 2px 2px #fffdfb, -2px 2px #fffdfb, 2px -2px #fffdfb, -2px -2px #fffdfb, 0 6px 0 rgba(122, 36, 64, 0.18); --k-line: 2.5px solid #7a2440; --k-radius: 1.5rem; --k-tag: #7a2440; --k-num: #ff8fab; --k-num-ink: #7a2440; --k-btn-line: 2.5px solid #7a2440; --k-btn-shadow: 0 5px 0 #7a2440; }
+[data-theme="strawberry-milk"] .sm { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0 0.32rem, transparent 0.36rem) 0 0 / 2.6rem 2.6rem; }
+[data-theme="strawberry-milk"] .sm-drip { position: absolute; top: 0; left: 0; width: 100%; height: 6.4rem; }
+[data-theme="strawberry-milk"] .sm-drip { transform-origin: 50% 0; animation: sm-ooze 5s ease-in-out infinite alternate; }
+@keyframes sm-ooze { from { transform: scaleY(0.9); } to { transform: scaleY(1.07); } }
+[data-theme="strawberry-milk"] .sm-drop { position: absolute; top: 4.6rem; width: 0.62rem; height: 0.8rem; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #fffdfb; animation: sm-fall 5.1s cubic-bezier(0.6, 0, 1, 0.8) infinite; }
+@keyframes sm-fall { 0%, 40% { opacity: 0; transform: translateY(0) scale(0.4); } 50% { opacity: 1; transform: translateY(8px) scale(1); } 96% { opacity: 1; } 100% { opacity: 0; transform: translateY(74cqh); } }
+[data-theme="strawberry-milk"] .sm-cloth { position: absolute; inset: auto 0 0; height: 5.7rem; border-top: 2.5px solid #7a2440; background: linear-gradient(90deg, rgba(230, 57, 80, 0.42) 50%, transparent 0) 0 0 / 2rem 2rem, linear-gradient(rgba(230, 57, 80, 0.42) 50%, transparent 0) 0 0 / 2rem 2rem, #fffdfb; }
+[data-theme="strawberry-milk"] .sm-row { position: absolute; left: 50%; bottom: 4.4rem; display: flex; align-items: flex-end; justify-content: space-between; width: min(80%, 21rem); transform: translateX(-50%); }
+[data-theme="strawberry-milk"] .sm-berry { width: 32%; } [data-theme="strawberry-milk"] .sm-berry-b { width: 26%; } [data-theme="strawberry-milk"] .sm-carton { width: 30%; }
+[data-theme="strawberry-milk"] .gs-eyebrow { font-weight: 700; }
+[data-theme="strawberry-milk"].gs-still { --k-still-top: 5.6rem; --k-still-h: 3.6rem; }
+[data-theme="strawberry-milk"].gs-still .sm-row { bottom: 1.1rem; width: 19rem; } [data-theme="strawberry-milk"].gs-still .sm-cloth { height: 2.6rem; } [data-theme="strawberry-milk"].gs-still .sm-drip { height: 5.4rem; }

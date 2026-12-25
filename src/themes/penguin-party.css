@@ -1,0 +1,15 @@
+[data-theme="penguin-party"] { --k-floor: max(11.6rem, 21cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-top: min(4.2rem, 8.5cqh); --k-xl: 12.4cqw; --k-h: 10.4cqw; --k-xl-max: 4.2rem; --k-wide: 54rem; --k-shadow: 0 5px 0 #b4d8ee; --k-radius: 1.3rem; --k-tag: #e2553f; --k-num: #2f6fb5; --k-btn-shadow: 0 5px 0 rgba(33, 54, 92, 0.28); --k-dot: rgba(33, 54, 92, 0.24); }
+[data-theme="penguin-party"] .pp { position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(255, 255, 255, 0.6)); }
+[data-theme="penguin-party"] .pp-cloud { position: absolute; width: 24cqmin; max-width: 11rem; animation: kit-drift 22s ease-in-out infinite alternate; }
+[data-theme="penguin-party"] .pp-cloud-a { top: 4cqh; left: -2cqw; }
+[data-theme="penguin-party"] .pp-cloud-b { top: 11cqh; right: 2cqw; width: 18cqmin; animation-duration: 30s; animation-direction: alternate-reverse; }
+[data-theme="penguin-party"] .pp-ice { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--k-floor) + 1rem); }
+[data-theme="penguin-party"] .pp-row { position: absolute; left: 50%; bottom: 4.5rem; display: flex; align-items: flex-end; justify-content: space-between; width: min(92%, 27rem); transform: translateX(-50%); }
+[data-theme="penguin-party"] .pp-waddle { transform-origin: 50% 100%; animation: pp-waddle 1.5s ease-in-out infinite alternate; }
+@keyframes pp-waddle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+[data-theme="penguin-party"] .pp-wing-l { transform-box: fill-box; transform-origin: 100% 0; animation: pp-flap 0.75s ease-in-out infinite alternate; }
+[data-theme="penguin-party"] .pp-wing-r { transform-box: fill-box; transform-origin: 0 0; animation: pp-flap 0.75s ease-in-out infinite alternate-reverse; }
+@keyframes pp-flap { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+[data-theme="penguin-party"].gs-still { --k-still-top: 2.6rem; }
+[data-theme="penguin-party"].gs-still .pp-ice { height: 14rem; }
+[data-theme="penguin-party"].gs-still .pp-row { bottom: 1.4rem; width: 25rem; }

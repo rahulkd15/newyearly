@@ -1,0 +1,27 @@
+[data-theme="duck-pond"] { --k-floor: max(12rem, 23cqh); --k-fade-a: 1.3rem; --k-fade-b: 0rem; --k-end: 1.8rem; --k-xl: 14.5cqw; --k-shadow: 0 10px 20px -13px rgba(47, 74, 99, 0.6); --k-radius: 1.4rem; --k-tag: #2c86a8; --k-num: #ffd23f; --k-num-ink: #4a3410; --k-dot: rgba(47, 74, 99, 0.28); }
+[data-theme="duck-pond"] .dp { position: absolute; inset: 0; background: linear-gradient(#cfeaf5, transparent 55%); }
+[data-theme="duck-pond"] .dp-sun { position: absolute; top: 5cqh; left: 7cqw; width: 18cqmin; height: 18cqmin; border-radius: 50%; background: #ffd86b; box-shadow: 0 0 0 3cqmin rgba(255, 216, 107, 0.35); }
+[data-theme="duck-pond"] .dp-cloud { position: absolute; width: 26cqmin; max-width: 12rem; animation: kit-drift 25s ease-in-out infinite alternate; }
+[data-theme="duck-pond"] .dp-cloud-a { top: 4cqh; right: 3cqw; }
+[data-theme="duck-pond"] .dp-cloud-b { top: 15cqh; left: 22cqw; width: 17cqmin; animation-duration: 34s; }
+[data-theme="duck-pond"] .dp-bank { position: absolute; left: 0; bottom: 8.4rem; width: 100%; height: 5rem; }
+[data-theme="duck-pond"] .dp-water { position: absolute; left: 0; right: 0; bottom: 0; }
+[data-theme="duck-pond"] .dp-water-back { height: 9.4rem; overflow: hidden; background: #9ed8ea; } [data-theme="duck-pond"] .dp-water-back::before { content: ""; position: absolute; inset: 0 -150px 0 0; background: repeating-radial-gradient(ellipse 34px 5px at 60px 30px, rgba(255, 255, 255, 0.45) 0 40%, transparent 42% 100%) 0 0 / 150px 62px; animation: dp-flow 9s linear infinite; }
+[data-theme="duck-pond"] .dp-water-front { height: 4.9rem; border-top: 3px solid rgba(255, 255, 255, 0.7); background: #7fc8e0; }
+@keyframes dp-flow { to { transform: translateX(-150px); } }
+[data-theme="duck-pond"] .dp-duck { position: absolute; left: 0; bottom: 4.3rem; max-width: 13rem; transform: translateX(calc(38cqw + var(--p) * 38cqw - var(--gap) * 1cqmin)); transition: transform 1.7s cubic-bezier(0.4, 0, 0.3, 1); }
+[data-theme="duck-pond"] .dp-bob { transform-origin: 50% 80%; animation: dp-bob 1.7s ease-in-out infinite alternate; }
+@keyframes dp-bob { from { transform: rotate(-3deg) translateY(2px); } to { transform: rotate(3deg) translateY(-2px); } }
+[data-theme="duck-pond"] .dp-wing { transform-box: fill-box; transform-origin: 20% 20%; animation: kit-sway 0.9s ease-in-out infinite alternate; }
+[data-theme="duck-pond"] .dp-ripple { position: absolute; left: 4%; bottom: 4%; width: 92%; height: 22%; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 50%; animation: dp-ring 2.4s ease-out infinite; }
+@keyframes dp-ring { from { opacity: 0.9; transform: scale(0.8, 0.7); } to { opacity: 0; transform: scale(1.35, 1.25); } }
+[data-theme="duck-pond"] .dp-reeds { position: absolute; right: 1cqw; bottom: 6.4rem; width: 4.6rem; }
+[data-theme="duck-pond"] .dp-reed { transform-box: fill-box; transform-origin: 50% 100%; animation: pg-bend 3.5s ease-in-out infinite alternate; }
+@keyframes pg-bend { from { transform: rotate(-0.7deg); } to { transform: rotate(0.9deg); } }
+[data-theme="duck-pond"] .dp-pad { position: absolute; left: 2cqw; bottom: 7rem; width: 5.2rem; }
+[data-theme="duck-pond"] .dp-frog { transform-box: fill-box; transform-origin: 50% 100%; animation: kit-breathe 1.8s ease-in-out infinite; }
+[data-theme="duck-pond"] .dp-flower { position: absolute; left: 44cqw; bottom: 0.5rem; width: 2.4rem; opacity: 0; }
+[data-theme="duck-pond"].gs-still { --k-still-top: 3.4rem; }
+[data-theme="duck-pond"].gs-still .dp-duck { bottom: 1.7rem; transform: translateX(calc(21rem - var(--gap) * 1.25cqmin)); }
+[data-theme="duck-pond"].gs-still .dp-water-front { height: 2.3rem; }
+[data-theme="duck-pond"].gs-still .dp-water-back { height: 7.4rem; } [data-theme="duck-pond"].gs-still .dp-bank { bottom: 6.6rem; } [data-theme="duck-pond"].gs-still .dp-pad { bottom: 4.6rem; } [data-theme="duck-pond"].gs-still .dp-reeds { bottom: 4.4rem; }
