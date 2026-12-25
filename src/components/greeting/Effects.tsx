@@ -1,10 +1,14 @@
 import { useEffect, useRef } from 'react';
 
+type Shape = 'heart' | 'leaf' | 'petal' | 'dot' | 'square';
+
 export interface EffectsProps {
   fireworks: boolean;
   particles: boolean;
   stars: boolean;
   glyph: string;
+  /** draw this shape instead of the glyph */
+  shape?: Shape;
   colors: string[];
   starColor: string;
   /** increment to trigger a confetti burst */
@@ -16,6 +20,28 @@ interface Piece {
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+
+function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, s: number) {
+  ctx.beginPath();
+  if (shape === 'dot') ctx.arc(0, 0, s * 0.26, 0, Math.PI * 2);
+  else if (shape === 'square') ctx.rect(-s * 0.26, -s * 0.26, s * 0.52, s * 0.52);
+  else if (shape === 'petal') {
+    ctx.moveTo(0, s * 0.42);
+    ctx.bezierCurveTo(-s * 0.5, s * 0.1, -s * 0.36, -s * 0.42, -s * 0.08, -s * 0.38);
+    ctx.lineTo(0, -s * 0.26);
+    ctx.lineTo(s * 0.08, -s * 0.38);
+    ctx.bezierCurveTo(s * 0.36, -s * 0.42, s * 0.5, s * 0.1, 0, s * 0.42);
+  } else if (shape === 'heart') {
+    ctx.moveTo(0, s * 0.42);
+    ctx.bezierCurveTo(-s * 0.75, -s * 0.08, -s * 0.38, -s * 0.62, 0, -s * 0.22);
+    ctx.bezierCurveTo(s * 0.38, -s * 0.62, s * 0.75, -s * 0.08, 0, s * 0.42);
+  } else {
+    ctx.moveTo(-s * 0.6, 0);
+    ctx.quadraticCurveTo(0, -s * 0.42, s * 0.6, 0);
+    ctx.quadraticCurveTo(0, s * 0.42, -s * 0.6, 0);
+  }
+  ctx.fill();
+}
 
 /** One lightweight canvas for fireworks, falling glyphs, twinkling stars and confetti. */
 export default function Effects(props: EffectsProps) {
@@ -142,8 +168,11 @@ export default function Effects(props: EffectsProps) {
           ctx.rotate(f.rot * 0.4);
           ctx.globalAlpha = 0.55;
           ctx.fillStyle = f.color;
-          ctx.font = `${f.size}px serif`;
-          ctx.fillText(p.glyph, 0, 0);
+          if (p.shape) drawShape(ctx, p.shape, f.size);
+          else {
+            ctx.font = `${f.size}px serif`;
+            ctx.fillText(p.glyph, 0, 0);
+          }
           ctx.restore();
         }
       } else falling = [];
