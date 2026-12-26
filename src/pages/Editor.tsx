@@ -13,6 +13,7 @@ import { FIELD_LABELS } from '@/components/editor/ctx';
 import { useEditableProject, type SaveState } from '@/hooks/useEditableProject';
 import { PageEnter } from '@/components/ui/motion';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useToast } from '@/context/ToastContext';
 import { toSite } from '@/lib/validation';
 import type { DesignSettings, EditableProject, SitePage } from '@/types';
 import { cn } from '@/utils/cn';
@@ -69,6 +70,8 @@ export default function Editor() {
   const [selected, setSelected] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
+  const [opening, setOpening] = useState(false);
+  const toast = useToast();
 
   const pageCount = project?.pages.length ?? 0;
   const safeIndex = Math.min(pageIndex, Math.max(0, pageCount - 1));
@@ -83,7 +86,7 @@ export default function Editor() {
       pageIndex: safeIndex,
       selected,
       patch: (p: Partial<EditableProject>) => update((x) => ({ ...x, ...p })),
-      patchPage: (fn: (p: SitePage) => SitePage) => update((x) => ({ ...x, pages: x.pages.map((p, i) => (i === safeIndex ? fn(p) : p)) })),
+      patchPage: (fn: (p: SitePage) => SitePage) => update((x) => ({ ...x, pages: x.pages.map((p) => (p.id === page.id ? fn(p) : p)) })),
       patchDesign: (fn: (d: DesignSettings) => DesignSettings) => update((x) => ({ ...x, designSettings: fn(x.designSettings) })),
       setPages: (fn, selectIndex) => {
         update((x) => ({ ...x, pages: fn(x.pages).map((p, i) => ({ ...p, order: i })) }));
@@ -106,7 +109,12 @@ export default function Editor() {
   }, []);
 
   const goPublish = async () => {
-    await flush();
+    const offline = 'You are offline. Connect to the internet to publish.';
+    if (!navigator.onLine) return toast.error(offline);
+    setOpening(true);
+    const saved = await Promise.race([flush().then(() => true), new Promise<boolean>((r) => window.setTimeout(() => r(false), 10000))]);
+    setOpening(false);
+    if (!saved) return toast.error('Saving is taking too long. Check your connection and try again.');
     navigate(`/preview/${id}`);
   };
 
@@ -159,8 +167,8 @@ export default function Editor() {
               <Segmented value={device} onChange={setDevice} options={[{ value: 'phone', label: <Smartphone size={15} className="mx-auto" /> }, { value: 'desktop', label: <Monitor size={15} className="mx-auto" /> }]} />
             </div>
           )}
-          <Button size="sm" onClick={goPublish}>
-            {live ? <Eye size={15} /> : <Rocket size={15} />}
+          <Button size="sm" onClick={goPublish} loading={opening}>
+            {opening ? null : live ? <Eye size={15} /> : <Rocket size={15} />}
             <span className="hidden sm:inline">{live ? 'Preview & publish changes' : 'Preview & Publish'}</span>
             <span className="sm:hidden">{live ? 'Update' : 'Publish'}</span>
           </Button>
