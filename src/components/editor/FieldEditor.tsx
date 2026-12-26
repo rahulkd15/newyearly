@@ -1,6 +1,6 @@
 import { MousePointerClick, X } from 'lucide-react';
 import { Segmented } from '@/components/ui/primitives';
-import { getTheme, resolveTheme } from '@/data/themes';
+import { resolveTheme } from '@/data/themes';
 import type { BackgroundKind, FieldStyle, PageContent } from '@/types';
 import { ColorField, GalleryEditor, ImageField, Label, ListEditor, Section, SliderField, TextField } from './fields';
 import { FIELD_LABELS, type EditorCtx } from './ctx';
@@ -65,7 +65,7 @@ export function FieldEditor({ ctx, field, withStyle }: { ctx: EditorCtx; field: 
     body = (
       <div>
         <Label>{FIELD_LABELS.images}</Label>
-        <GalleryEditor ownerId={ctx.uid} projectId={project.id} images={c.images} onChange={(images) => setContent({ images })} />
+        <GalleryEditor ownerId={ctx.uid} projectId={project.id} images={c.images} onChange={(fn) => ctx.patchPage((p) => ({ ...p, content: { ...p.content, images: fn(p.content.images) } }))} />
       </div>
     );
   }
@@ -114,7 +114,7 @@ export function PageDesignControls({ ctx }: { ctx: EditorCtx }) {
         </>
       )}
       {d.background !== 'theme' && <p className="text-[11px] leading-relaxed text-zinc-400">Tip: pick a text colour in the Colors section so words stay readable on your background.</p>}
-      <div hidden={getTheme(ctx.project.themeId).fixedLayout}>
+      <div>
         <Label>Text alignment</Label>
         <Segmented value={d.align} onChange={(v) => set({ align: v })} options={[{ value: 'center', label: 'Centered' }, { value: 'left', label: 'Left' }]} />
       </div>
