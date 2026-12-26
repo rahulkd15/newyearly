@@ -208,16 +208,16 @@ export function ListEditor({ items, onChange, max = 12, placeholder, addLabel }:
   );
 }
 
-export function GalleryEditor({ ownerId, projectId, images, onChange }: { ownerId: string; projectId: string; images: GalleryImage[]; onChange: (i: GalleryImage[]) => void }) {
+export function GalleryEditor({ ownerId, projectId, images, onChange }: { ownerId: string; projectId: string; images: GalleryImage[]; onChange: (fn: (list: GalleryImage[]) => GalleryImage[]) => void }) {
   return (
     <div className="space-y-3">
       {images.map((im, i) => (
         <div key={i} className="rounded-xl border border-line bg-zinc-50/70 p-2.5">
-          <ImageField compact ownerId={ownerId} projectId={projectId} url={im.url} onChange={(url) => onChange(url ? images.map((x, k) => (k === i ? { ...x, url } : x)) : images.filter((_, k) => k !== i))} />
-          <Input className="mt-2 h-9 text-[13px]" value={im.caption} maxLength={80} placeholder="Caption (optional)" onChange={(e) => onChange(images.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)))} />
+          <ImageField compact ownerId={ownerId} projectId={projectId} url={im.url} onChange={(url) => onChange((list) => (url ? list.map((x) => (x.url === im.url ? { ...x, url } : x)) : list.filter((x) => x.url !== im.url)))} />
+          <Input className="mt-2 h-9 text-[13px]" value={im.caption} maxLength={80} placeholder="Caption (optional)" onChange={(e) => { const caption = e.target.value; onChange((list) => list.map((x, k) => (k === i ? { ...x, caption } : x))); }} />
         </div>
       ))}
-      {images.length < 9 && <AddPhoto ownerId={ownerId} projectId={projectId} onAdd={(url) => onChange([...images, { url, caption: '' }])} />}
+      {images.length < 9 && <AddPhoto ownerId={ownerId} projectId={projectId} onAdd={(url) => onChange((list) => [...list, { url, caption: '' }].slice(0, 9))} />}
       <p className="text-[11px] text-zinc-400">Up to 9 photos. Uploads are resized automatically for fast loading.</p>
     </div>
   );
