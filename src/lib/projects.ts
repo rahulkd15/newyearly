@@ -180,6 +180,24 @@ export async function publishProject(p: Project): Promise<string> {
   throw new Error('Could not generate a unique link. Please try again.');
 }
 
+/**
+ * Content-free placeholder kept at published/{slug}. The link stays owned by this user,
+ * so nobody else can publish their own page on an old link or QR code.
+ */
+function placeholder(p: Project, slug: string, websiteTitle: string) {
+  return {
+    slug,
+    projectId: p.id,
+    ownerId: p.ownerId,
+    websiteTitle,
+    recipientName: '',
+    senderName: '',
+    themeId: p.themeId,
+    pages: [{ id: 'removed', type: 'welcome' }],
+    designSettings: {},
+  };
+}
+
 /** Immediately removes public access. The private project stays with its owner as a draft. */
 export async function unpublishProject(p: Project) {
   const projRef = doc(db, 'projects', p.id);
@@ -187,7 +205,14 @@ export async function unpublishProject(p: Project) {
     if (p.slug) {
       const pubRef = doc(db, 'published', p.slug);
       const existing = await tx.get(pubRef);
-      if (existing.exists()) tx.delete(pubRef);
+      if (existing.exists() && existing.data().projectId === p.id) {
+        tx.set(pubRef, {
+          ...placeholder(p, p.slug, 'Unavailable website'),
+          unpublished: true,
+          publishedAt: existing.data().publishedAt ?? serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
     }
     tx.update(projRef, { status: 'draft', updatedAt: serverTimestamp() });
   });
@@ -206,26 +231,16 @@ export async function deleteProject(p: Project, opts: { leaveNotice?: boolean } 
     if (p.slug) {
       const pubRef = doc(db, 'published', p.slug);
       const existing = await tx.get(pubRef);
-      if (leaveNotice) {
+      // Never touch a link that now belongs to someone else (it would block the delete).
+      const mine = !existing.exists() || existing.data().projectId === p.id;
+      // Account deletion (leaveNotice false) only reserves a link that is still stored.
+      if (mine && (leaveNotice || existing.exists())) {
         tx.set(pubRef, {
-          ...clean({
-            slug: p.slug,
-            projectId: p.id,
-            ownerId: p.ownerId,
-            websiteTitle: 'Deleted website',
-            recipientName: '',
-            senderName: '',
-            themeId: p.themeId,
-            pages: [{ id: 'deleted', type: 'welcome' }],
-            designSettings: {},
-            deleted: true,
-          }),
-          publishedAt: existing.exists() ? existing.data().publishedAt ?? serverTimestamp() : serverTimestamp(),
-          deletedAt: serverTimestamp(),
+          ...placeholder(p, p.slug, leaveNotice ? 'Deleted website' : 'Unavailable website'),
+          ...(leaveNotice ? { deleted: true, deletedAt: serverTimestamp() } : { unpublished: true }),
+          publishedAt: (existing.exists() ? existing.data().publishedAt : null) ?? serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-      } else if (existing.exists()) {
-        tx.delete(pubRef);
       }
     }
     tx.delete(projRef);
@@ -242,6 +257,7 @@ export async function getPublishedState(slug: string): Promise<PublishedState> {
     const snap = await getDoc(doc(db, 'published', slug));
     if (!snap.exists()) return { kind: 'missing' };
     const data = snap.data();
+    if (data.unpublished === true) return { kind: 'missing' };
     if (data.deleted === true) return { kind: 'deleted', themeId: getTheme(String(data.themeId ?? '')).id };
     return { kind: 'site', site: parsePublished(slug, data) };
   } catch (e) {
