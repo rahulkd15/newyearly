@@ -29,6 +29,11 @@ const IMGBB_TIMEOUT_MS = 20_000;
 /** Your Firebase project id (public value). Override with FIREBASE_PROJECT_ID if it ever changes. */
 const DEFAULT_FIREBASE_PROJECT_ID = 'new-yearly';
 
+/** Per-user upload limit. Kept in memory, so it applies to each running server instance. */
+const RATE_LIMIT = 30;
+const RATE_WINDOW_MS = 10 * 60_000;
+const recentUploads = new Map<string, number[]>();
+
 /* ------------------------------------------------------------------- helpers */
 
 class HttpError extends Error {
@@ -210,6 +215,14 @@ async function uploadToImgBB(apiKey: string, bytes: Buffer, mime: string, ext: s
   return url;
 }
 
+function checkRateLimit(uid: string): void {
+  const now = Date.now();
+  const recent = (recentUploads.get(uid) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_LIMIT) throw new HttpError(429, 'Too many uploads. Please wait a few minutes and try again.');
+  recent.push(now);
+  recentUploads.set(uid, recent);
+}
+
 /* ------------------------------------------------------------------ handler */
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -229,7 +242,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const token = /^Bearer\s+(.+)$/i.exec(auth)?.[1]?.trim();
     if (!token) throw new HttpError(401, 'Please sign in again to upload images.');
     const projectId = (process.env.FIREBASE_PROJECT_ID ?? '').trim() || DEFAULT_FIREBASE_PROJECT_ID;
-    await verifyFirebaseToken(token, projectId);
+    const userId = await verifyFirebaseToken(token, projectId);
+    checkRateLimit(userId);
 
     const contentType = header(req, 'content-type');
     if (!/^multipart\/form-data;/i.test(contentType)) throw new HttpError(415, 'Please upload the image as a file.');
