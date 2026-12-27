@@ -14,6 +14,7 @@ import { preloadSkin } from '@/themes';
 import { ThemeFilter } from '@/components/templates/ThemeGallery';
 import { sampleSite } from '@/data/sample';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { HOME_META } from '@/seo/meta';
 import { cn } from '@/utils/cn';
 
 /** The phone in the hero cycles through these: one strong theme of every kind. */
@@ -23,6 +24,8 @@ const HERO_SECONDS = 8;
 const PICKS = ['toy-train', 'strawberry-milk', 'boarding-pass', 'little-ocean', 'cherry-blossom', 'comic-book', 'chai-time', 'soft-clay', 'block-print', 'vinyl-record', 'dino-buddies', 'swiss-grid'];
 
 const FAQ = [
+  { q: 'How do I make a personalised New Year greeting website?', a: 'Sign in with Google, choose one of the themes, then add the recipient’s name, your message, wishes and photos in the live editor. Publish it to get a link and a QR code.' },
+  { q: 'Can I send New Year wishes on WhatsApp with it?', a: 'Yes. Copy your greeting’s link and paste it into any WhatsApp chat, or send it by SMS, email or social media. It opens in the recipient’s browser.' },
   { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer - no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
   { q: 'Do I need any design or coding skills?', a: 'None. You pick a theme, type your own words, add photos if you like, and watch a live preview update as you go.' },
   { q: 'Can I create more than one website?', a: 'Yes. Create a separate website for each person - every one gets its own unique link, QR code and theme.' },
@@ -40,7 +43,7 @@ const FEATURES = [
 ];
 
 export default function Landing() {
-  usePageTitle('NEWYEARLY - Make New Year wishes more personal', { suffix: false });
+  usePageTitle(HOME_META.title, { suffix: false, description: HOME_META.description, path: HOME_META.path });
   const { user, loading } = useAuth();
   const signedIn = !!user;
   const [heroTheme, setHeroTheme] = useState(HERO_THEMES[0]);
@@ -164,7 +167,7 @@ export default function Landing() {
               Make New Year Wishes More <em className="font-display font-semibold text-indigo-600 italic">Personal.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-600">
-              NEWYEARLY is a no-code builder for beautiful, multi-page greeting websites. Pick a theme, write from the heart, then share a link or QR code - your recipient opens it with one tap, no sign-in required.
+              NEWYEARLY is a no-code New Year greeting website maker. Pick a theme, write from the heart, add your photos, then share a link or QR code - your recipient opens it with one tap, no sign-in required.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link to={ctaTo} className={buttonClass('primary', 'lg')}>
@@ -184,7 +187,7 @@ export default function Landing() {
               <PhoneFrame className="h-[620px] w-[300px] sm:h-[660px] sm:w-[318px]">
                 <motion.div key={heroTheme} className="h-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
                   {/* chainScroll: scrolling inside the phone works, and at its end the page behind keeps scrolling */}
-                  <GreetingSite site={heroSite} chainScroll />
+                  <GreetingSite site={heroSite} chainScroll embedded />
                 </motion.div>
               </PhoneFrame>
             </div>
@@ -213,7 +216,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-5">
           <Reveal>
             <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">How it works</p>
-            <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">From blank page to beautiful greeting in minutes</h2>
+            <h2 className="mt-3 max-w-2xl font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">Make a New Year greeting website in minutes</h2>
           </Reveal>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {[
@@ -239,7 +242,7 @@ export default function Landing() {
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold tracking-widest text-indigo-600 uppercase">Featured templates</p>
-              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">A hundred themes. Pick yours.</h2>
+              <h2 className="mt-3 font-display text-5xl leading-[1.05] font-semibold sm:text-6xl">A hundred New Year themes. Pick yours.</h2>
             </div>
             <Link to={ctaTo} className={buttonClass('secondary')}>Start with any theme <ArrowRight size={16} /></Link>
           </Reveal>
