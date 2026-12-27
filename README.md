@@ -161,3 +161,11 @@ firebase deploy
 * **Animations**: fireworks, falling theme glyphs, floating stars, confetti, typing headline; a master switch disables all of them, and `prefers-reduced-motion` is respected on published sites.
 * **Analytics**: not implemented, so *Total Website Views* is intentionally not shown (no fake numbers).
 * **Account deletion**: Google re-authentication → deletes all projects + public snapshots + uploaded images + profile → deletes the Auth user.
+
+## 8. SEO
+
+* Titles and descriptions live in `src/seo/meta.ts`.
+* `npm run build` runs `seo-prerender.ts`, which writes one HTML file per public page, `app.html` (all other routes, noindex), `w.html` (greetings, noindex) and `sitemap.xml`. Do not add a `public/sitemap.xml`; it would be overwritten.
+* A new public page needs a route, an entry in `meta.ts`, a line in the `pages` list of `seo-prerender.ts`, and `usePageTitle(..., { path })`.
+* `api/link-preview.ts` serves chat-app previews for `/w/:slug` (website title only).
+* The build is no longer a single HTML file, so `dist/index.html` cannot be opened directly from disk; use `npm run preview`.
