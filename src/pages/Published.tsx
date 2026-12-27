@@ -8,12 +8,13 @@ import { Button, buttonClass } from '@/components/ui/primitives';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { getPublishedState } from '@/lib/projects';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { GREETING_META } from '@/seo/meta';
 import type { PublishedSite } from '@/types';
 
 type State = { status: 'loading' } | { status: 'ready'; site: PublishedSite } | { status: 'deleted'; themeId: string } | { status: 'unavailable' } | { status: 'error' };
 
 export function Unavailable() {
-  usePageTitle('This website is currently unavailable', { noindex: true });
+  usePageTitle('This website is currently unavailable');
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#12102e] px-6 text-center text-white">
       <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-white/5">
@@ -44,8 +45,16 @@ export default function Published() {
     if (isFirebaseConfigured) load();
   }, [load]);
 
-  const title = state.status === 'ready' ? state.site.websiteTitle : state.status === 'deleted' ? 'This website was deleted' : 'Loading greeting…';
-  usePageTitle(title, { suffix: false, noindex: true });
+  const title =
+    state.status === 'ready'
+      ? state.site.websiteTitle
+      : state.status === 'deleted'
+        ? 'This website was deleted'
+        : state.status === 'unavailable'
+          ? 'This website is currently unavailable · NEWYEARLY'
+          : GREETING_META.title;
+  // No canonical path: greetings are deliberately kept out of search engines.
+  usePageTitle(title, { suffix: false, description: GREETING_META.description });
 
   if (!isFirebaseConfigured) return <SetupNotice compact />;
   if (state.status === 'loading')
