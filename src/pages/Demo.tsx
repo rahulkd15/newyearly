@@ -6,6 +6,8 @@ import { buttonClass } from '@/components/ui/primitives';
 import { THEMES } from '@/data/themes';
 import { sampleSite } from '@/data/sample';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { demoMeta } from '@/seo/meta';
+import { hasSkin } from '@/themes';
 
 /** Public theme demo with clearly-labelled sample content. The arrows step through all themes. */
 export default function Demo() {
@@ -13,7 +15,9 @@ export default function Demo() {
   const at = Math.max(0, THEMES.findIndex((t) => t.id === themeId));
   const theme = THEMES[at];
   const site = useMemo(() => sampleSite(theme.id), [theme.id]);
-  usePageTitle(`${theme.name} template`);
+  // Illustrated themes are distinct designs and get indexed. Colour-and-font themes and unknown ids do not.
+  const meta = demoMeta(theme);
+  usePageTitle(meta.title, { suffix: false, description: meta.description, path: themeId === theme.id && hasSkin(theme.id) ? meta.path : undefined });
 
   const step = (by: number) => {
     const next = THEMES[(at + by + THEMES.length) % THEMES.length];
@@ -32,10 +36,10 @@ export default function Demo() {
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-center">
           {step(-1)}
-          <p className="min-w-0 text-center sm:w-52">
-            <span className="block truncate text-sm font-bold text-ink">{theme.name}</span>
-            <span className="block truncate text-[11px] text-zinc-500">Demo with sample text</span>
-          </p>
+          <div className="min-w-0 text-center sm:w-52">
+            <h1 className="truncate text-sm font-bold text-ink">{theme.name}</h1>
+            <p className="truncate text-[11px] text-zinc-500">Demo with sample text</p>
+          </div>
           {step(1)}
         </div>
         <Link to={`/create?theme=${theme.id}`} className={buttonClass('primary', 'sm')}>
@@ -43,7 +47,7 @@ export default function Demo() {
         </Link>
       </header>
       <div className="relative min-h-0 flex-1">
-        <GreetingSite key={theme.id} site={site} />
+        <GreetingSite key={theme.id} site={site} embedded />
       </div>
     </div>
   );
