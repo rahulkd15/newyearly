@@ -46,11 +46,18 @@ export function Accordion({ items, initialOpen = 0, className }: { items: { q: s
               <span className="font-semibold text-ink">{f.q}</span>
               <ChevronDown size={18} className={cn('shrink-0 text-zinc-400 transition-transform duration-300 ease-out', isOpen && 'rotate-180 text-indigo-500')} />
             </button>
-            <Collapse open={isOpen}>
+            {/* always rendered (not <Collapse>), so search engines can read closed answers */}
+            <motion.div
+              initial={false}
+              animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+              transition={{ height: { duration: 0.32, ease: EASE }, opacity: { duration: 0.24 } }}
+              style={{ overflow: 'hidden' }}
+              inert={!isOpen}
+            >
               <p id={`${base}-p${i}`} role="region" aria-labelledby={`${base}-b${i}`} className="px-6 pb-5 text-sm leading-relaxed text-zinc-600">
                 {f.a}
               </p>
-            </Collapse>
+            </motion.div>
           </div>
         );
       })}
