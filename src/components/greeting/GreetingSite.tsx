@@ -26,6 +26,8 @@ export interface GreetingSiteProps {
   showCreateCta?: boolean;
   /** Embedded demos (landing page): let a scroll that reaches the end of the phone screen continue on the page behind it. */
   chainScroll?: boolean;
+  /** Shown inside another page that has its own h1, so the greeting's heading is not one. */
+  embedded?: boolean;
 }
 
 const FLOATS = [
@@ -136,7 +138,7 @@ export function GreetingStill({ site, className }: { site: SiteData; className?:
   );
 }
 
-export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, onButton, className, showCreateCta = false, chainScroll = false }: GreetingSiteProps) {
+export default function GreetingSite({ site, pageIndex, onPageChange, editable = false, selectedField, onSelectField, onButton, className, showCreateCta = false, chainScroll = false, embedded = false }: GreetingSiteProps) {
   const { designSettings: design, pages } = site;
   const reduceMotion = useReducedMotion();
   const { theme, colors, vars } = useMemo(() => resolveTheme(site.themeId, design), [site.themeId, design]);
@@ -276,6 +278,7 @@ export default function GreetingSite({ site, pageIndex, onPageChange, editable =
             skin={skin}
             skinProps={art}
             chainScroll={chainScroll}
+            embedded={embedded}
             animOn={anim.enabled}
             typing={anim.enabled && anim.typing && !editable}
             editable={editable}
@@ -432,7 +435,7 @@ interface SelProps {
 }
 
 function PageBody({
-  page, ctx, site, glyph, skin, skinProps: art, chainScroll, animOn, typing, editable, still = false, selectedField, onSelect, onAction,
+  page, ctx, site, glyph, skin, skinProps: art, chainScroll, animOn, typing, editable, still = false, embedded = false, selectedField, onSelect, onAction,
 }: {
   page: SitePage;
   ctx: { recipient: string; sender: string; year: string };
@@ -446,6 +449,7 @@ function PageBody({
   editable: boolean;
   /** thumbnails sit inside links and buttons, so their own button must not be a real one */
   still?: boolean;
+  embedded?: boolean;
   selectedField: string | null;
   onSelect?: (f: string | null) => void;
   onAction: () => void;
@@ -487,6 +491,8 @@ function PageBody({
 
   const buttonSel = sel('button');
   const Action = still ? 'span' : 'button';
+  // Styling comes from the .gs-h1 class, so the tag can change without changing the look.
+  const Heading = still || embedded ? 'div' : 'h1';
 
   const Ornament = skin?.Ornament;
 
@@ -505,9 +511,9 @@ function PageBody({
         {c.subheading && <p {...bp(0, 'subheading', 'gs-eyebrow')}>{fill(c.subheading)}</p>}
 
         {c.heading && (
-          <h1 {...bp(1, 'heading', cn('gs-h1', big && 'gs-h1--xl', tall(c.heading)))}>
+          <Heading {...bp(1, 'heading', cn('gs-h1', big && 'gs-h1--xl', tall(c.heading)))}>
             <Typed text={fill(c.heading)} enabled={typing} />
-          </h1>
+          </Heading>
         )}
 
         {page.type === 'welcome' && site.recipientName && <p {...bp(2, 'recipient', cn('gs-script mt-3', tall(site.recipientName)))}>{site.recipientName}</p>}
