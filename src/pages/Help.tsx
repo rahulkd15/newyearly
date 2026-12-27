@@ -1,4 +1,3 @@
-
 import { MessageCircle } from 'lucide-react';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { buttonClass } from '@/components/ui/primitives';
