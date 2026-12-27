@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { Logo } from '@/components/ui/primitives';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { LEGAL_META } from '@/seo/meta';
 
 export const SUPPORT_WHATSAPP = '917004420612';
 type Kind = 'privacy' | 'terms' | 'contact';
@@ -38,7 +39,8 @@ const CONTENT: Record<Kind, { title: string; updated?: string; sections: { h: st
 
 export default function Legal({ kind }: { kind: Kind }) {
   const c = CONTENT[kind];
-  usePageTitle(c.title);
+  const meta = LEGAL_META[kind];
+  usePageTitle(meta.title, { suffix: false, description: meta.description, path: meta.path });
   return (
     <div className="min-h-screen bg-paper">
       <header className="border-b border-line bg-white">
