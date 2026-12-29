@@ -5,6 +5,7 @@
 export const SITE_URL = 'https://newyearly.vercel.app';
 export const SITE_NAME = 'NEWYEARLY';
 export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE_ALT = 'NEWYEARLY - personalised New Year greeting websites';
 
 export interface PageMeta {
   /** Canonical path. Pages without one are treated as not indexable. */
@@ -15,8 +16,8 @@ export interface PageMeta {
 
 export const HOME_META = {
   path: '/',
-  title: 'New Year 2027 Greeting Website Maker | NEWYEARLY',
-  description: 'Make a personalised New Year 2027 greeting website. Pick from 100 themes, add your message and photos, then share it by link or QR code. No coding needed.',
+  title: 'NEWYEARLY | New Year 2027 Greeting Website Maker',
+  description: 'NEWYEARLY is a New Year 2027 greeting website maker. Pick from 100 themes, add your message and photos, then share by link or QR code. No coding needed.',
 };
 
 export const LEGAL_META = {
@@ -54,5 +55,5 @@ export const GREETING_META: PageMeta = {
 /** Signed-in screens, unknown addresses and anything else that must stay out of search results. */
 export const APP_META: PageMeta = {
   title: SITE_NAME,
-  description: HOME_META.description,
+  description: 'Sign in to NEWYEARLY to create and manage your greeting websites.',
 };
