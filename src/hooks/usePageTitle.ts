@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { SITE_URL } from '@/seo/meta';
+import { SITE_NAME, SITE_URL } from '@/seo/meta';
 
 interface Options {
   /** Add " · NEWYEARLY" after the title. */
@@ -26,7 +26,7 @@ function remove(selector: string) {
  */
 export function usePageTitle(title: string, { suffix = true, description, path }: Options = {}) {
   useEffect(() => {
-    const full = suffix ? `${title} · NEWYEARLY` : title;
+    const full = suffix ? `${title} · ${SITE_NAME}` : title;
     document.title = full;
     upsert('meta[property="og:title"]', 'meta', { property: 'og:title', content: full });
     upsert('meta[name="twitter:title"]', 'meta', { name: 'twitter:title', content: full });
