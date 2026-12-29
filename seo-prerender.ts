@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { THEMES } from './src/data/themes';
-import { APP_META, GREETING_META, LEGAL_META, OG_IMAGE, SITE_NAME, SITE_URL, demoMeta, type PageMeta } from './src/seo/meta';
+import { APP_META, GREETING_META, LEGAL_META, OG_IMAGE, OG_IMAGE_ALT, SITE_NAME, SITE_URL, demoMeta, type PageMeta } from './src/seo/meta';
 
 const SEO_BLOCK = /<!--seo:start[\s\S]*?<!--seo:end-->/;
 const NOSCRIPT_BLOCK = /<!--noscript:start-->[\s\S]*?<!--noscript:end-->/;
@@ -22,9 +22,13 @@ function headTags({ title, description, path: route }: PageMeta): string {
     route ? meta('property', 'og:url', SITE_URL + route) : '',
     meta('property', 'og:type', 'website'),
     meta('property', 'og:site_name', SITE_NAME),
+    meta('property', 'og:locale', 'en_IN'),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
     meta('property', 'og:image', OG_IMAGE),
+    meta('property', 'og:image:width', '1200'),
+    meta('property', 'og:image:height', '630'),
+    meta('property', 'og:image:alt', OG_IMAGE_ALT),
     meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
