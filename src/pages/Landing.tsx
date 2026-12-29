@@ -24,6 +24,7 @@ const HERO_SECONDS = 8;
 const PICKS = ['toy-train', 'strawberry-milk', 'boarding-pass', 'little-ocean', 'cherry-blossom', 'comic-book', 'chai-time', 'soft-clay', 'block-print', 'vinyl-record', 'dino-buddies', 'swiss-grid'];
 
 const FAQ = [
+  { q: 'What is NEWYEARLY?', a: 'NEWYEARLY (you may also see it typed as New Yearly) is a website maker for New Year 2027 greetings. You build a small multi-page website for someone and send it to them as a link or QR code.' },
   { q: 'How do I make a personalised New Year greeting website?', a: 'Sign in with Google, choose one of the themes, then add the recipient’s name, your message, wishes and photos in the live editor. Publish it to get a link and a QR code.' },
   { q: 'Can I send New Year wishes on WhatsApp with it?', a: 'Yes. Copy your greeting’s link and paste it into any WhatsApp chat, or send it by SMS, email or social media. It opens in the recipient’s browser.' },
   { q: 'Do my friends and family need to sign in to see the greeting?', a: 'No. Anyone with your link or QR code opens the greeting instantly on any phone or computer - no account, no login, no sign-up. Only you sign in, to build and manage your websites.' },
@@ -160,11 +161,14 @@ export default function Landing() {
         <div className="pointer-events-none absolute top-60 -left-40 h-[420px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(253,230,138,0.55),transparent)]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20 lg:pb-28">
           <motion.div initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white px-3.5 py-1.5 text-xs font-bold tracking-wide text-indigo-700 shadow-sm">
-              <Sparkles size={14} /> NEW YEAR 2027 GREETING WEBSITES
-            </span>
-            <h1 className="mt-6 text-[2.7rem] leading-[1.03] font-extrabold tracking-tight sm:text-6xl lg:text-[4.4rem]">
-              Make New Year Wishes More <em className="font-display font-semibold text-indigo-600 italic">Personal.</em>
+            {/* One h1 holds the brand line and the headline, so search engines read the name together with the purpose */}
+            <h1 className="text-[2.7rem] leading-[1.03] font-extrabold tracking-tight sm:text-6xl lg:text-[4.4rem]">
+              <span className="flex w-fit items-center gap-2 rounded-full border border-indigo-100 bg-white px-3.5 py-1.5 text-xs font-bold tracking-wide text-indigo-700 shadow-sm">
+                <Sparkles size={14} className="shrink-0" /> NEWYEARLY · NEW YEAR 2027 GREETINGS
+              </span>{' '}
+              <span className="mt-6 block">
+                Make New Year Wishes More <em className="font-display font-semibold text-indigo-600 italic">Personal.</em>
+              </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-zinc-600">
               NEWYEARLY is a no-code New Year greeting website maker. Pick a theme, write from the heart, add your photos, then share a link or QR code - your recipient opens it with one tap, no sign-in required.
